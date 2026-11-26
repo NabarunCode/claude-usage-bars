@@ -1,0 +1,6 @@
+{
+  "name": "usage-bars",
+  "version": "0.1.0",
+  "description": "Progress bars above the prompt for context, 5-hour and weekly limits, and session time and cost",
+  "types": "./types/index.d.ts"
+}

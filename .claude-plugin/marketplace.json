@@ -1,0 +1,5 @@
+{
+  "name": "claude-usage-bars",
+  "owner": { "name": "NabarunCode" },
+  "plugins": [{ "name": "usage-bars", "source": "./" }]
+}
