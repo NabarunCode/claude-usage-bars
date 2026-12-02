@@ -1,5 +1,6 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { flushSync } from 'react-dom'
 import { register } from '../../hooks/register.tsx'
 
 const GAP = { xs: 2, sm: 6, md: 12, lg: 16, xl: 28 }
@@ -34,3 +35,34 @@ export async function renderCard(el, sc) {
   createRoot(el).render(node)
 }
 window.renderCard = renderCard
+
+// A live session for the animated demo: the plugin's own hooks run against
+// usage figures and a clock that the demo script moves forward frame by frame.
+export function makeSession(el, opts = {}) {
+  const handlers = {}
+  register((ev, a, b) => { handlers[ev] = b ?? a })
+  let usage = null
+  let now = 0
+  const toasts = []
+  const $ = {
+    state: new Map(),
+    clock: { now: async () => now },
+    ui: { toast: t => toasts.push({ text: t, at: now }), resolve: () => (opts.terminal ? { Box, Text, Button } : { Box, Text, Svg, Button }) },
+    session: { usage: async () => usage },
+  }
+  const root = createRoot(el)
+  const pass = async () => null
+  return {
+    toasts,
+    setUsage: u => { usage = u },
+    setNow: t => { now = t },
+    expand: v => $.state.set('expandWhileWorking', v),
+    seed: (key, value) => $.state.set(key, value),
+    fire: (ev, e = {}) => handlers[ev]($, e, pass),
+    render: async working => {
+      const node = await handlers['ui.render']($, { props: { isWorking: !!working, hasSurvey: false } }, pass)
+      flushSync(() => root.render(node))
+    },
+  }
+}
+window.makeSession = makeSession
