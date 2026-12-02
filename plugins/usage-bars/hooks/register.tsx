@@ -12,8 +12,8 @@ const lastReply = atom({ plugin: 'usage-bars', key: 'lastReply' } as const, null
 const expandWhileWorking = atom({ plugin: 'usage-bars', key: 'expandWhileWorking' } as const, false)
 
 const WARNINGS = [
-  { at: 80, text: (p: number) => `Context is ${p}% full. Older parts of this chat get summarized soon: a good moment to wrap up this task or start a new session.` },
-  { at: 90, text: (p: number) => `Context is ${p}% full. Summarizing is about to start and some detail from earlier in the chat may be lost.` },
+  { at: 80, text: (p: number) => `Context is ${p}% full. Older parts of this conversation get summarized soon: a good moment to wrap up this task or start a new session.` },
+  { at: 90, text: (p: number) => `Context is ${p}% full. Summarizing is about to start and some detail from earlier in the conversation may be lost.` },
 ]
 
 const warnContext = async ($: EngineInterface, percent: number | undefined) => {
@@ -42,8 +42,8 @@ const fmtSeconds = (s: number) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${
 
 // Like fmtDuration, but days for long spans (weekly forecasts).
 const fmtSpan = (ms: number) => {
-  const h = ms / 3600_000
-  return h >= 48 ? `${Math.round(h / 24)}d` : h >= 24 ? `1d ${Math.round(h - 24)}h` : fmtDuration(ms)
+  const h = Math.round(ms / 3600_000)
+  return h >= 48 ? `${Math.floor(h / 24)}d` : h >= 24 ? `1d ${h - 24}h` : fmtDuration(ms)
 }
 
 const fmtReset =(iso: string | undefined, now: number, weekly: boolean) => {
@@ -313,7 +313,7 @@ export const register: Register = on => {
         'session',
         `Session · ${fmtDuration(now - s.startedAt)}`,
         used === undefined ? '' : pctText(used),
-        used ?? 0,
+        used ?? null,
         used === undefined ? (cost ?? 'no cost figure') : `of 5h${cost ? ` · ${cost}` : ''}`,
       ),
     )
@@ -340,7 +340,7 @@ export const register: Register = on => {
       const seg = (key: string, label: string, percent: number, tone?: Note['tone']) => (
         <Text key={key} size="caption">
           <Text dimColor>{`${label} `}</Text>
-          <Text weight="semibold" tabular color={tone ?? (percent >= 70 ? fillColor(percent) : undefined)}>
+          <Text weight="semibold" tabular color={percent >= 90 ? 'error' : percent >= 70 ? (tone ?? fillColor(percent)) : undefined}>
             {pctText(percent)}
           </Text>
         </Text>

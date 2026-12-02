@@ -4,5 +4,5 @@
 ## How I checked it
 
 
-- [ ] Bumped `version` in `.claude-plugin/plugin.json` and added a `CHANGELOG.md` line, if users would notice the change
+- [ ] Changed anything under `plugins/usage-bars/`? Bumped `version` in its `plugin.json`, added a `CHANGELOG.md` line, and ran `python3 docs/render/badges.py`
 - [ ] Regenerated the screenshots in `docs/images/`, if the card looks different

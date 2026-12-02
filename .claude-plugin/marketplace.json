@@ -1,6 +1,6 @@
 {
   "name": "claude-usage-bars",
-  "description": "usage-bars: a Claude Code plugin that shows context, 5-hour and weekly limits, and session cost above the prompt",
+  "description": "Claude Code plugin: live bars for your context window, 5-hour and weekly limits, and session cost, right above the prompt.",
   "owner": {
     "name": "NabarunCode",
     "url": "https://github.com/NabarunCode"
@@ -8,8 +8,8 @@
   "plugins": [
     {
       "name": "usage-bars",
-      "source": "./",
-      "description": "Progress bars above the prompt for context, 5-hour and weekly limits, and session time and cost"
+      "source": "./plugins/usage-bars",
+      "description": "Claude Code plugin: live bars for your context window, 5-hour and weekly limits, and session cost, right above the prompt."
     }
   ]
 }

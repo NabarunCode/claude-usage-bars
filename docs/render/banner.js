@@ -1,8 +1,9 @@
 // Renders docs/images/banner.png, banner-dark.png and docs/images/social-preview.png: node banner.js
 const { chromium } = require('playwright')
 const fs = require('fs'), path = require('path')
-const img = f => 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, '..', 'images', f)).toString('base64')
-const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, '..', '..', '.claude-plugin', 'icon.png')).toString('base64')
+// The bare card panel that shoot.js saves (run it first).
+const img = f => 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, '.cache', f)).toString('base64')
+const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, '..', '..', 'plugins', 'usage-bars', '.claude-plugin', 'icon.png')).toString('base64')
 const css = `
   *{box-sizing:border-box} body{margin:0;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
   .b{position:relative;overflow:hidden;color:#1f2328;background:
@@ -24,6 +25,9 @@ const css = `
   .tag{font-size:22px;white-space:nowrap;color:#57606a;margin-top:10px;font-weight:500}
   .pill{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid #e6dcd3;font-size:15px;font-weight:600;color:#9a4a2f}
   .pill i{width:8px;height:8px;border-radius:50%;background:#d97757}
+  .small h1{font-size:54px} .small .tag{font-size:19px} .small .icon{width:68px;height:68px}
+  .fade{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff)}
+  .dark .fade{background:linear-gradient(180deg,rgba(13,17,23,0),#0d1117)}
   .card{position:relative;border-radius:16px;box-shadow:0 24px 60px rgba(13,17,23,.16),0 2px 6px rgba(13,17,23,.06)}
 `
 ;(async () => {
@@ -38,15 +42,15 @@ const css = `
   const title = `<div class="row"><img class="icon" src="${icon}"><div><h1>usage-bars</h1><div class="tag">See your Claude Code limits before you hit them</div></div></div>
     <div class="pill"><i></i>A plugin for Claude Code · not for Claude chat</div>`
   for (const theme of ['', 'dark']) {
-  await shot(1280, 360, `<div class="b ${theme}" style="width:1280px;height:360px;padding:64px 72px"><div class="grid"></div>
-    <div style="position:relative;display:flex;justify-content:space-between;align-items:center;height:100%">
-      <div>${title}</div>
-      <img class="card" src="${img('card-ahead-of-pace.png')}" style="width:500px;transform:rotate(-2deg)">
+  await shot(1280, 280, `<div class="b ${theme}" style="width:1280px;height:280px;padding:0 56px 0 64px"><div class="grid"></div><div class="fade"></div>
+    <div style="position:relative;display:flex;justify-content:space-between;align-items:center;gap:40px;height:100%">
+      <div class="small">${title}</div>
+      <img class="card" src="${img('card-bare.png')}" style="width:560px;flex-shrink:0">
     </div></div>`, theme ? 'banner-dark.png' : 'banner.png')
   }
   await shot(1280, 640, `<div class="b" style="width:1280px;height:640px;padding:72px 80px"><div class="grid"></div>
     <div style="position:relative">${title}</div>
-    <img class="card" src="${img('card-ahead-of-pace.png')}" style="position:absolute;left:100px;bottom:70px;width:1080px">
+    <img class="card" src="${img('card-bare.png')}" style="position:absolute;left:100px;bottom:70px;width:1080px">
     </div>`, 'social-preview.png')
   await b.close()
 })()

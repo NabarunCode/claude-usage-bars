@@ -1,7 +1,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import { register } from '../../hooks/register.tsx'
+import { register } from '../../plugins/usage-bars/hooks/register.tsx'
 
 const GAP = { xs: 2, sm: 6, md: 12, lg: 16, xl: 28 }
 const PAD = { xs: 4, sm: 10, md: 16 }
