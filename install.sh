@@ -13,6 +13,8 @@ step() { printf '\n\033[1;36m==> %s\033[0m\n' "$1"; }
 ok()   { printf '\033[32m    OK: %s\033[0m\n' "$1"; }
 fail() { printf '\033[31m    %s\033[0m\n' "$1"; exit 1; }
 
+# Everything runs inside main, so a download cut off halfway through runs nothing.
+main() {
 step "Step 1 of 5: Claude Code command-line tool"
 if ! command -v claude >/dev/null 2>&1; then
   echo "    'claude' was not found. Installing it..."
@@ -41,3 +43,6 @@ if claude plugin list 2>/dev/null | grep -A3 "$PLUGIN" | grep -q "Scope: user"; 
 else
   fail "usage-bars did not show up in 'claude plugin list'. Run it to see what is installed."
 fi
+}
+
+main "$@"

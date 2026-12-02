@@ -1,4 +1,4 @@
-// Renders docs/images/banner.png and docs/images/social-preview.png: node banner.js
+// Renders docs/images/banner.png, banner-dark.png and docs/images/social-preview.png: node banner.js
 const { chromium } = require('playwright')
 const fs = require('fs'), path = require('path')
 const img = f => 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, '..', 'images', f)).toString('base64')
@@ -10,6 +10,14 @@ const css = `
      radial-gradient(700px 380px at 0% -20%, rgba(63,185,80,.16), transparent 70%),
      linear-gradient(180deg,#fdfcfa,#f6f3ee)}
   .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(31,35,40,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(31,35,40,.045) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+  .dark.b{color:#e6edf3;background:
+     radial-gradient(900px 420px at 88% 120%, rgba(217,119,87,.28), transparent 70%),
+     radial-gradient(700px 380px at 0% -20%, rgba(63,185,80,.16), transparent 70%),
+     linear-gradient(180deg,#161b22,#0d1117)}
+  .dark .grid{background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px)}
+  .dark .tag{color:#9da7b3} .dark .pill{background:#1c2128;border-color:#3d2a22;color:#f0a586}
+  .dark .card{box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .dark .icon{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.4)}
   .row{position:relative;display:flex;align-items:center;gap:22px}
   .icon{width:76px;height:76px;border-radius:18px;box-shadow:0 8px 24px rgba(13,17,23,.18)}
   h1{margin:0;font-size:60px;font-weight:800;letter-spacing:-2px;line-height:1}
@@ -29,11 +37,13 @@ const css = `
   }
   const title = `<div class="row"><img class="icon" src="${icon}"><div><h1>usage-bars</h1><div class="tag">See your Claude Code limits before you hit them</div></div></div>
     <div class="pill"><i></i>A plugin for Claude Code · not for Claude chat</div>`
-  await shot(1280, 360, `<div class="b" style="width:1280px;height:360px;padding:64px 72px"><div class="grid"></div>
+  for (const theme of ['', 'dark']) {
+  await shot(1280, 360, `<div class="b ${theme}" style="width:1280px;height:360px;padding:64px 72px"><div class="grid"></div>
     <div style="position:relative;display:flex;justify-content:space-between;align-items:center;height:100%">
       <div>${title}</div>
       <img class="card" src="${img('card-ahead-of-pace.png')}" style="width:500px;transform:rotate(-2deg)">
-    </div></div>`, 'banner.png')
+    </div></div>`, theme ? 'banner-dark.png' : 'banner.png')
+  }
   await shot(1280, 640, `<div class="b" style="width:1280px;height:640px;padding:72px 80px"><div class="grid"></div>
     <div style="position:relative">${title}</div>
     <img class="card" src="${img('card-ahead-of-pace.png')}" style="position:absolute;left:100px;bottom:70px;width:1080px">
