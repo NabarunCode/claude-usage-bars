@@ -1,28 +1,75 @@
+<div align="center">
+
 # usage-bars
 
-A Claude Code mod that shows a card above the prompt box with your usage at a glance:
+**See your Claude Code limits before you hit them.**
 
-- **Context**: how full the context window is, in tokens.
-- **5-hour limit** and **Weekly limit**: how much of each plan limit is used, when it resets, and a pace tick showing how far through the window you are. The caption says whether you are under, on or ahead of pace, and forecasts when the limit runs out if you are ahead.
-- **Session**: how long the session has run, its share of the 5-hour limit, and an estimated API-rate cost.
-- **Last reply**: what the last finished reply used.
+A Claude Code plugin that puts your context window, 5-hour limit, weekly limit and session cost in a small card right above the prompt box.
 
-While Claude is replying, the card folds to one line, with a button to show the details. A toast warns when context passes 80% and again at 90%.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FNabarunCode%2Fclaude-usage-bars%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=3fb950)](.claude-plugin/plugin.json)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757)](https://code.claude.com/docs/en/plugins)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](#install)
+[![Stars](https://img.shields.io/github/stars/NabarunCode/claude-usage-bars?style=flat&color=yellow)](https://github.com/NabarunCode/claude-usage-bars/stargazers)
 
-Costs are local estimates, not billing figures.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/hero-light.png">
+  <img alt="The usage-bars card above the Claude Code prompt: Context 42%, 5-hour limit 58% on pace, Weekly limit 31% under pace, Session 18% of the 5-hour limit" src="docs/images/hero-dark.png" width="860">
+</picture>
+
+[Install](#install) · [What it shows](#what-it-shows) · [Updating](#updating) · [Contributing](CONTRIBUTING.md)
+
+</div>
+
+## Why
+
+Claude Code plans have a rolling 5-hour limit and a weekly limit, and every chat has a context window that fills up. You usually find out about any of them only when you run into it. usage-bars keeps all three on screen, tells you whether you are using them faster than the clock, and warns you before the context window starts getting summarized.
+
+## What it shows
+
+| | |
+|---|---|
+| **Context** | How full the context window is, in tokens. A toast warns at 80% and again at 90%. |
+| **5-hour limit** | How much of the rolling 5-hour limit is used and when it resets. |
+| **Weekly limit** | How much of the weekly limit is used and the day and time it resets. |
+| **Session** | How long this session has run, its own share of the 5-hour limit, and an estimated API-rate cost. |
+| **Last reply** | What the last finished reply used: share of the 5-hour limit, estimated cost and time taken. |
+
+Each limit bar has a **pace tick** showing how far through the window the clock is. The caption says whether you are **under pace**, **on pace**, or ahead of it, and when you are ahead it forecasts when the limit runs out at your current rate:
+
+![The card when usage runs hot: context 86% in amber, 5-hour limit 81% with the caption "full in ~31m"](docs/images/card-ahead-of-pace.png)
+
+Bars turn amber at 70% and red at 90%. While Claude is replying, the card folds to one line so it stays out of the way, with a button to open the details:
+
+![The folded one-line card while Claude is replying: Context 42%, 5h 58%, Weekly 31%, Session 18%, 1h 24m, and a Show details button](docs/images/card-working.png)
+
+In a terminal session the same card is drawn with box-drawing characters:
+
+![The card in a terminal, with bars drawn as lines of heavy box characters and the pace tick as a vertical bar](docs/images/terminal.png)
+
+Costs are local estimates at API rates, not billing figures. The screenshots are rendered from the plugin's own code with sample figures; [docs/render](docs/render) has the script that makes them.
 
 ## Install
 
 The bar shows in every new session only once the plugin is **installed at the user scope** on the machine that runs the session. A copy loaded with `--plugin-dir`, or a mod written during a Claude session, lasts for that one session only, which is the usual reason a new session shows no bar.
 
-### Quick install with a script
+### Quick install
 
-The scripts do all the steps below for you: they install the Claude Code command-line tool if it is missing, sign you in to GitHub if git can't read this private repository, install the plugin at the user scope, and check it. Run one again at any time to update to the latest version.
+One command does all the steps below: it installs the Claude Code command-line tool if it is missing, installs the plugin at the user scope, and checks it. Run it again at any time to update to the latest version.
 
-Download this repository first (the green **Code** button, then **Download ZIP**, and unzip it), or clone it.
+**Windows** (PowerShell):
 
-- **Windows:** double-click `install.cmd`. Or, in PowerShell from the repository folder: `powershell -ExecutionPolicy Bypass -File install.ps1`
-- **macOS or Linux:** in a terminal from the repository folder: `bash install.sh`
+```powershell
+irm https://raw.githubusercontent.com/NabarunCode/claude-usage-bars/main/install.ps1 | iex
+```
+
+**macOS or Linux:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/NabarunCode/claude-usage-bars/main/install.sh | bash
+```
+
+Prefer to read the script first? Download this repository (the green **Code** button, then **Download ZIP**) and run `install.cmd` on Windows (double-click it) or `bash install.sh` on macOS and Linux.
 
 Then start a new Claude Code session.
 
@@ -39,7 +86,7 @@ If it fails, install the tool, then open a new terminal so `claude` is on your P
 - Windows (PowerShell): `irm https://claude.ai/install.ps1 | iex`
 - macOS or Linux: `curl -fsSL https://claude.ai/install.sh | bash`
 
-**Step 2. Let git read this repository.** It is private, so the machine needs a git credential for github.com that can read it: an SSH key, or `gh auth login` then `gh auth setup-git`. Without one, step 3 fails, because it never prompts for a password.
+**Step 2. Check for git.** Claude Code fetches the plugin with git, so run `git --version`. If it fails, install git from [git-scm.com](https://git-scm.com/downloads) (on Windows: `winget install Git.Git`).
 
 **Step 3. Add this repository as a plugin marketplace.**
 
@@ -69,7 +116,7 @@ You can also install from inside a terminal session: run `/plugin install usage-
 
 ### Desktop app (Code tab)
 
-A local session in the desktop app loads the plugins installed at the user scope on that computer, so the terminal steps above cover it. `/plugin` does not run inside the desktop app, so install the command-line tool as above, run the two `claude plugin` commands from a terminal (PowerShell on Windows), then start a new session in the app. You can also click + next to the prompt box, then Plugins, Add marketplace with `NabarunCode/claude-usage-bars`, then Add plugin; that needs the same git credential.
+A local session in the desktop app loads the plugins installed at the user scope on that computer, so the terminal steps above cover it. `/plugin` does not run inside the desktop app, so install the command-line tool as above, run the two `claude plugin` commands from a terminal (PowerShell on Windows), then start a new session in the app. You can also click + next to the prompt box, then Plugins, Add marketplace with `NabarunCode/claude-usage-bars`, then Add plugin.
 
 ### Cloud sessions (claude.ai/code, the mobile app, projects)
 
@@ -82,7 +129,7 @@ A cloud session runs in a fresh container, so nothing installed in an earlier se
   claude plugin install usage-bars@claude-usage-bars --scope user
   ```
 
-  The environment needs network access to github.com and read access to this repository.
+  The environment needs network access to github.com.
 
 - **Per repository** (every session that works in that repository): commit this to the repository's `.claude/settings.json`:
 
@@ -98,3 +145,18 @@ A cloud session runs in a fresh container, so nothing installed in an earlier se
 ## Updating
 
 `claude plugin update usage-bars@claude-usage-bars`, then `/reload-plugins` or a new session. An installed plugin runs the copy made at install, so a new commit here reaches a machine only after an update.
+
+## Uninstall
+
+```
+claude plugin uninstall usage-bars@claude-usage-bars
+claude plugin marketplace remove claude-usage-bars
+```
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE)

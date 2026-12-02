@@ -1,0 +1,10 @@
+{
+  "name": "usage-bars-screenshots",
+  "private": true,
+  "description": "Renders the README screenshots from hooks/register.tsx with sample figures.",
+  "scripts": {
+    "build": "esbuild entry.jsx --bundle --format=iife --outfile=bundle.js --alias:claude-code=./shim.js --alias:react=./node_modules/react --jsx=automatic --loader:.tsx=tsx --define:process.env.NODE_ENV='\"production\"'",
+    "shoot": "npm run build && node shoot.js"
+  },
+  "devDependencies": { "esbuild": "0.24.0", "playwright": "^1.47.0", "react": "18.3.1", "react-dom": "18.3.1" }
+}

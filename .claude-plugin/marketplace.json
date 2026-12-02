@@ -1,5 +1,15 @@
 {
   "name": "claude-usage-bars",
-  "owner": { "name": "NabarunCode" },
-  "plugins": [{ "name": "usage-bars", "source": "./" }]
+  "description": "usage-bars: a Claude Code plugin that shows context, 5-hour and weekly limits, and session cost above the prompt",
+  "owner": {
+    "name": "NabarunCode",
+    "url": "https://github.com/NabarunCode"
+  },
+  "plugins": [
+    {
+      "name": "usage-bars",
+      "source": "./",
+      "description": "Progress bars above the prompt for context, 5-hour and weekly limits, and session time and cost"
+    }
+  ]
 }

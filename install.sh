@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs (or updates) the usage-bars plugin for Claude Code on macOS and Linux.
 # Run it again at any time to update to the latest version.
-#   bash install.sh
+#   curl -fsSL https://raw.githubusercontent.com/NabarunCode/claude-usage-bars/main/install.sh | bash
+# or, from a copy of the repository: bash install.sh
 set -u
 
 REPO="NabarunCode/claude-usage-bars"
@@ -21,20 +22,9 @@ if ! command -v claude >/dev/null 2>&1; then
 fi
 ok "$(claude --version)"
 
-step "Step 2 of 5: GitHub access to $REPO (private repository)"
-if GIT_TERMINAL_PROMPT=0 git ls-remote "https://github.com/$REPO.git" >/dev/null 2>&1 \
-   || git ls-remote "git@github.com:$REPO.git" >/dev/null 2>&1; then
-  ok "git can read the repository"
-elif command -v gh >/dev/null 2>&1; then
-  echo "    git can't read the repository yet. Signing in with the GitHub CLI..."
-  gh auth status >/dev/null 2>&1 || gh auth login --hostname github.com --git-protocol https --web || fail "GitHub sign-in did not finish."
-  gh auth setup-git || fail "'gh auth setup-git' failed."
-  GIT_TERMINAL_PROMPT=0 git ls-remote "https://github.com/$REPO.git" >/dev/null 2>&1 \
-    || fail "Still can't read $REPO. Check that your GitHub account has access to it."
-  ok "git can read the repository"
-else
-  fail "git can't read $REPO. Install the GitHub CLI (https://cli.github.com), run 'gh auth login' and 'gh auth setup-git', then run this script again."
-fi
+step "Step 2 of 5: git"
+command -v git >/dev/null 2>&1 || fail "git is not installed. Install it (https://git-scm.com/downloads, or your package manager), then run this script again."
+ok "$(git --version)"
 
 step "Step 3 of 5: Add the plugin marketplace"
 claude plugin marketplace add "$REPO" || fail "Adding the marketplace failed."

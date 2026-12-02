@@ -2,5 +2,10 @@
   "name": "usage-bars",
   "version": "0.1.0",
   "description": "Progress bars above the prompt for context, 5-hour and weekly limits, and session time and cost",
+  "author": { "name": "NabarunCode", "url": "https://github.com/NabarunCode" },
+  "homepage": "https://github.com/NabarunCode/claude-usage-bars",
+  "repository": "https://github.com/NabarunCode/claude-usage-bars",
+  "license": "MIT",
+  "keywords": ["usage", "rate-limits", "context-window", "statusline", "cost"],
   "types": "./types/index.d.ts"
 }
