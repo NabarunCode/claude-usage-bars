@@ -1,7 +1,7 @@
 # Installs (or updates) the usage-bars plugin for Claude Code on Windows.
 # Run it again at any time to update to the latest version.
-#   powershell -ExecutionPolicy Bypass -File install.ps1
-# or double-click install.cmd.
+#   irm https://raw.githubusercontent.com/NabarunCode/claude-usage-bars/main/install.ps1 | iex
+# or, from a copy of the repository: double-click install.cmd.
 
 $Repo   = "NabarunCode/claude-usage-bars"
 $Market = "claude-usage-bars"
@@ -9,15 +9,8 @@ $Plugin = "usage-bars@claude-usage-bars"
 
 function Step($m) { Write-Host ""; Write-Host "==> $m" -ForegroundColor Cyan }
 function Ok($m)   { Write-Host "    OK: $m" -ForegroundColor Green }
-function Fail($m) { Write-Host "    $m" -ForegroundColor Red; exit 1 }
+function Fail($m) { Write-Host "    $m" -ForegroundColor Red; throw "usage-bars install stopped." }
 function Have($c) { [bool](Get-Command $c -ErrorAction SilentlyContinue) }
-function CanReadRepo {
-    $env:GIT_TERMINAL_PROMPT = "0"
-    git ls-remote "https://github.com/$Repo.git" *> $null
-    if ($LASTEXITCODE -eq 0) { return $true }
-    git ls-remote "git@github.com:$Repo.git" *> $null
-    return ($LASTEXITCODE -eq 0)
-}
 
 Step "Step 1 of 5: Claude Code command-line tool"
 if (-not (Have claude)) {
@@ -28,28 +21,9 @@ if (-not (Have claude)) {
 }
 Ok (claude --version)
 
-Step "Step 2 of 5: GitHub access to $Repo (private repository)"
+Step "Step 2 of 5: git"
 if (-not (Have git)) { Fail "git is not installed. Install it from https://git-scm.com/download/win (or: winget install Git.Git), then run this script again." }
-if (CanReadRepo) {
-    Ok "git can read the repository"
-} else {
-    if (-not (Have gh)) {
-        if (Have winget) {
-            Write-Host "    git can't read the repository yet. Installing the GitHub CLI to sign in..."
-            winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements
-            $env:Path = "$env:ProgramFiles\GitHub CLI;$env:Path"
-        }
-        if (-not (Have gh)) { Fail "Install the GitHub CLI (https://cli.github.com), run 'gh auth login' and 'gh auth setup-git', then run this script again." }
-    }
-    gh auth status *> $null
-    if ($LASTEXITCODE -ne 0) {
-        gh auth login --hostname github.com --git-protocol https --web
-        if ($LASTEXITCODE -ne 0) { Fail "GitHub sign-in did not finish." }
-    }
-    gh auth setup-git
-    if (-not (CanReadRepo)) { Fail "Still can't read $Repo. Check that your GitHub account has access to it." }
-    Ok "git can read the repository"
-}
+Ok (git --version)
 
 Step "Step 3 of 5: Add the plugin marketplace"
 claude plugin marketplace add $Repo
