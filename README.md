@@ -15,6 +15,13 @@ Costs are local estimates, not billing figures.
 
 The bar shows in every new session only once the plugin is **installed at the user scope** on the machine that runs the session. A copy loaded with `--plugin-dir`, or a mod written during a Claude session, lasts for that one session only, which is the usual reason a new session shows no bar.
 
+You need the Claude Code command-line tool (`claude`). The desktop app does not install it. If `claude --version` fails, install it:
+
+- Windows (PowerShell): `irm https://claude.ai/install.ps1 | iex`
+- macOS or Linux: `curl -fsSL https://claude.ai/install.sh | bash`
+
+Then open a new terminal so `claude` is on your PATH.
+
 This repository is private, so first give the machine a git credential for github.com that can read it (an SSH key, or `gh auth login` then `gh auth setup-git`). Without one the install fails: it never prompts for a password.
 
 ### Terminal (macOS, Linux, Windows)
@@ -32,7 +39,7 @@ Check it with `claude plugin list`: `usage-bars@claude-usage-bars` should say `S
 
 ### Desktop app (Code tab)
 
-A local session in the desktop app loads the plugins installed at the user scope on that computer, so the terminal steps above cover it. `/plugin` does not run inside the desktop app, so run the two `claude plugin` commands from a terminal (PowerShell on Windows), then start a new session in the app. You can also click + next to the prompt box, then Plugins, Add marketplace with `NabarunCode/claude-usage-bars`, then Add plugin; that needs the same git credential.
+A local session in the desktop app loads the plugins installed at the user scope on that computer, so the terminal steps above cover it. `/plugin` does not run inside the desktop app, so install the command-line tool as above, run the two `claude plugin` commands from a terminal (PowerShell on Windows), then start a new session in the app. You can also click + next to the prompt box, then Plugins, Add marketplace with `NabarunCode/claude-usage-bars`, then Add plugin; that needs the same git credential.
 
 ### Cloud sessions (claude.ai/code, the mobile app, projects)
 
