@@ -41,6 +41,9 @@ usage-bars keeps all of them in view and tells you **whether you're burning thro
       <br><br><img src="docs/images/card-working.png" alt="The folded one-line card: Context 42%, 5h 58%, Weekly 31%, Session 18%">
     </td>
   </tr>
+</table>
+
+<table>
   <tr>
     <td width="50%" valign="top">
       <h3>⚠️ Context warnings</h3>
