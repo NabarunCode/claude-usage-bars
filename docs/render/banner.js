@@ -1,0 +1,42 @@
+// Renders docs/images/banner.png and docs/images/social-preview.png: node banner.js
+const { chromium } = require('playwright')
+const fs = require('fs'), path = require('path')
+const img = f => 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, '..', 'images', f)).toString('base64')
+const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, '..', '..', '.claude-plugin', 'icon.png')).toString('base64')
+const css = `
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+  .b{position:relative;overflow:hidden;color:#1f2328;background:
+     radial-gradient(900px 420px at 88% 120%, rgba(217,119,87,.22), transparent 70%),
+     radial-gradient(700px 380px at 0% -20%, rgba(63,185,80,.16), transparent 70%),
+     linear-gradient(180deg,#fdfcfa,#f6f3ee)}
+  .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(31,35,40,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(31,35,40,.045) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+  .row{position:relative;display:flex;align-items:center;gap:22px}
+  .icon{width:76px;height:76px;border-radius:18px;box-shadow:0 8px 24px rgba(13,17,23,.18)}
+  h1{margin:0;font-size:60px;font-weight:800;letter-spacing:-2px;line-height:1}
+  .tag{font-size:22px;white-space:nowrap;color:#57606a;margin-top:10px;font-weight:500}
+  .pill{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid #e6dcd3;font-size:15px;font-weight:600;color:#9a4a2f}
+  .pill i{width:8px;height:8px;border-radius:50%;background:#d97757}
+  .card{position:relative;border-radius:16px;box-shadow:0 24px 60px rgba(13,17,23,.16),0 2px 6px rgba(13,17,23,.06)}
+`
+;(async () => {
+  const b = await chromium.launch()
+  const shot = async (w, h, html, out) => {
+    const p = await b.newPage({ deviceScaleFactor: 2, viewport: { width: w, height: h } })
+    await p.setContent(`<style>${css}</style>${html}`)
+    await p.waitForTimeout(100)
+    await p.locator('.b').screenshot({ path: path.join(__dirname, '..', 'images', out) })
+    await p.close()
+  }
+  const title = `<div class="row"><img class="icon" src="${icon}"><div><h1>usage-bars</h1><div class="tag">See your Claude Code limits before you hit them</div></div></div>
+    <div class="pill"><i></i>A plugin for Claude Code · not for Claude chat</div>`
+  await shot(1280, 360, `<div class="b" style="width:1280px;height:360px;padding:64px 72px"><div class="grid"></div>
+    <div style="position:relative;display:flex;justify-content:space-between;align-items:center;height:100%">
+      <div>${title}</div>
+      <img class="card" src="${img('card-ahead-of-pace.png')}" style="width:500px;transform:rotate(-2deg)">
+    </div></div>`, 'banner.png')
+  await shot(1280, 640, `<div class="b" style="width:1280px;height:640px;padding:72px 80px"><div class="grid"></div>
+    <div style="position:relative">${title}</div>
+    <img class="card" src="${img('card-ahead-of-pace.png')}" style="position:absolute;left:100px;bottom:70px;width:1080px">
+    </div>`, 'social-preview.png')
+  await b.close()
+})()

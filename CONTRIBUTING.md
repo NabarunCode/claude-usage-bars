@@ -19,7 +19,7 @@ Thanks for wanting to help. Bug reports, ideas and pull requests are all welcome
 | `hooks/register.tsx` | All of the plugin: reads usage on session events and draws the card above the prompt. |
 | `types/index.d.ts` | Types for the plugin's saved state. |
 | `install.ps1`, `install.cmd`, `install.sh` | One-step installers for Windows and macOS/Linux. |
-| `docs/render/` | Renders the README screenshots from `hooks/register.tsx` with sample figures. |
+| `docs/render/` | Renders the README screenshots, demo GIF, banner and badges from `hooks/register.tsx` with sample figures. |
 
 ## Trying a change locally
 
@@ -44,12 +44,12 @@ npm install
 npm run shoot
 ```
 
-This writes the PNGs into `docs/images/`. The figures are samples set in `docs/render/shoot.js`, so no real account data ends up in the images.
+This writes the PNGs, the animated `demo.gif` and the banner into `docs/images/`. The figures are samples set in `docs/render/shoot.js`, so no real account data ends up in the images.
 
 ## Pull requests
 
 - Keep each pull request to one change, and say in the description what it changes and how you checked it.
-- Bump `version` in `.claude-plugin/plugin.json` for any change users would notice, and add a line to `CHANGELOG.md`.
+- Bump `version` in `.claude-plugin/plugin.json` for any change users would notice, add a line to `CHANGELOG.md`, and update the version in `docs/render/badges.py` (then run `python3 docs/render/badges.py`).
 - Keep the card compact: it sits above the prompt in every session, so every extra line costs space.
 
 By contributing you agree that your contribution is licensed under the [MIT License](LICENSE).
