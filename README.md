@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="usage-bars: see your Claude Code limits before you hit them. A plugin for Claude Code, not for Claude chat." width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
+    <img src="docs/images/banner.png" alt="usage-bars: see your Claude Code limits before you hit them. A plugin for Claude Code, not for Claude chat." width="100%">
+  </picture>
 </p>
 
 <p align="center">
