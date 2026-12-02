@@ -87,7 +87,7 @@ claude plugin install usage-bars@claude-usage-bars --scope user
 | **Session** | How long this session has run, its own share of the 5-hour limit, and an estimated API-rate cost. |
 | **Last reply** | What the last finished reply used: share of the 5-hour limit, estimated cost and time taken. |
 
-Costs are local estimates at API rates, not billing figures. The plugin only reads usage figures that Claude Code already has, and it sends nothing anywhere.
+Costs are local estimates at API rates, not billing figures.
 
 ## 📦 More ways to install
 
@@ -203,7 +203,10 @@ claude plugin marketplace remove claude-usage-bars
 No. It's a Claude Code plugin, and only Claude Code loads plugins. Claude Code runs in a terminal, in the desktop app's Code tab, and in cloud sessions at claude.ai/code.
 
 **I installed it but I don't see the card.**<br>
-Start a *new* session, or run `/reload-plugins` in an open one. Then run `claude plugin list` and check that `usage-bars@claude-usage-bars` shows `Scope: user` and `Status: enabled`.
+Start a *new* session, or run `/reload-plugins` in an open one. Then run `claude plugin list` and check that `usage-bars@claude-usage-bars` shows `Scope: user` and `Status: enabled`. If it does and there's still no card, update Claude Code with `claude update`: the card needs a recent version.
+
+**Does it send my data anywhere?**<br>
+No. It makes no network requests. It reads the usage figures Claude Code already has and keeps its own state inside the session.
 
 **Why no 5-hour or weekly bar?**<br>
 Those bars appear only when Claude Code reports plan limits, which come with Claude subscription plans. Without them (for example, when you use an API key) the card shows context and session only.
