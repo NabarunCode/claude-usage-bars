@@ -16,9 +16,14 @@ const FPS = 15
     await p.evaluate(t => window.setFrame(t), i / FPS)
     await stage.screenshot({ path: path.join(dir, `f${String(i).padStart(4, '0')}.png`) })
   }
+  // Open on the finished state (amber bars, the toast), then play from the start.
+  // The loop's jump back to the start stays where it was: at the end of the story.
+  const total = Math.floor(end * FPS) + 1, cut = Math.round(13.2 * FPS)
+  const order = [...Array(total).keys()].map(k => (k + cut) % total)
+  order.forEach((src, k) => fs.renameSync(path.join(dir, `f${String(src).padStart(4, '0')}.png`), path.join(dir, `g${String(k).padStart(4, '0')}.png`)))
   await b.close()
   const out = path.join(__dirname, '..', 'images', theme === 'light' ? 'demo.gif' : 'demo-dark.gif')
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%04d.png'),
-    '-vf', 'split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', out])
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'g%04d.png'),
+    '-vf', 'split[a][b];[a]palettegen=max_colors=255:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', out])
   console.log(out, (fs.statSync(out).size / 1e6).toFixed(2) + ' MB')
 })()

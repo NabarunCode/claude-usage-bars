@@ -32,8 +32,9 @@ window.setup = async theme => {
   document.getElementById('root').innerHTML = `<div class="stage ${theme}"><div class="win" id="win">
     <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">Claude Code · my-app</span></div>
     <div class="chat" id="chat"></div>
-    <div class="dock"><div class="card" id="card"></div><div class="prompt"><span id="prompt"></span><span class="send"></span></div></div>
-    <div id="toast"></div></div></div>`
+    <div class="dockwrap"><div id="toast"></div>
+    <div class="dock"><div class="card" id="card"></div><div class="prompt"><span id="prompt"></span><span class="send"></span></div></div></div>
+    </div></div>`
   s = window.makeSession(document.getElementById('card'))
   // The session began 52 minutes earlier, at 8% of the 5-hour limit.
   s.seed('baseline', { resetsAt: FIVE_RESET, startPercent: 8, lastPercent: 22, carried: 0 })

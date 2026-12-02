@@ -1,8 +1,9 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="page.css"><style>
-.stage{padding:28px 40px 40px}
-.win{position:relative;box-shadow:none;height:560px;display:flex;flex-direction:column}
+.stage{padding:0}
+.win{position:relative;box-shadow:none;border-radius:0;height:560px;display:flex;flex-direction:column}
 .stage{background:#fff}
-.chat{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:18px 28px 6px}
+.dockwrap{position:relative}
+.chat{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 90px);mask-image:linear-gradient(180deg,transparent 0,#000 90px);flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:18px 28px 6px}
 .chat > *{flex-shrink:0}
 .tool{font-family:'DejaVu Sans Mono',monospace;font-size:12.5px;color:var(--muted);margin:2px 0}
 .tool b{color:#3fb950;font-weight:400}
@@ -10,7 +11,7 @@
 .reply{margin:8px 0 14px}
 .prompt .typed{color:var(--fg)}
 .caret{display:inline-block;width:1px;height:17px;background:var(--fg);vertical-align:-3px;margin-left:1px}
-.toast{position:absolute;top:54px;right:18px;width:400px;background:#fff8e1;border:1px solid #e8c55a;color:#5c4400;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.12);display:flex;gap:10px}
+.toast{position:absolute;bottom:100%;right:20px;margin-bottom:-4px;width:400px;background:#fff8e1;border:1px solid #e8c55a;color:#5c4400;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.12);display:flex;gap:10px}
 .toast i{font-style:normal;color:#bf8700}
 .btn.press{opacity:1;background:rgba(255,255,255,.12);border-radius:6px;padding:2px 6px;margin:-2px -6px}
 </style></head><body><div id="root"></div><script src="bundle.js"></script><script src="demo-scene.js"></script></body></html>
