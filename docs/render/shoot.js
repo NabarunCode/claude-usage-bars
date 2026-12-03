@@ -71,8 +71,8 @@ const scenes = [
   { file: 'toast-dark.png', theme: '', sc: 'hot', kind: 'toast', working: true },
   { file: 'week-pane.png', theme: 'light', sc: 'week', kind: 'pane' },
   { file: 'week-pane-dark.png', theme: '', sc: 'week', kind: 'pane' },
-  { file: 'card-narrow.png', theme: 'light', sc: 'normal', kind: 'card', columns: 58, width: 470 },
-  { file: 'card-narrow-dark.png', theme: '', sc: 'normal', kind: 'card', columns: 58, width: 470 },
+  { file: 'card-narrow.png', theme: 'light', sc: 'normal', kind: 'card', columns: 58, width: 500 },
+  { file: 'card-narrow-dark.png', theme: '', sc: 'normal', kind: 'card', columns: 58, width: 500 },
 ]
 ;(async () => {
   const CACHE = path.join(__dirname, '.cache')

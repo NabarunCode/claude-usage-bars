@@ -7,6 +7,8 @@
 
 ## [0.2.0] (2026-12-03)
 
+Reviewed before release by a board and tested in a real Claude Code terminal.
+
 **New**
 
 - A headline that says how much work is left before the first limit runs out at your recent pace, or that there's plenty of room.
@@ -26,11 +28,6 @@
 - A new 5-hour window is detected even when the reset time shifts by a few minutes.
 - A prompt sent while Claude is still replying no longer splits the reply's figures in two.
 - Reset times follow your locale and clock setting; costs from a model with no known price are marked `?`.
-
-**Checked before release**
-
-Reviewed by a board (QA, UI/UX, visual, usability, accessibility) and tested in a real Claude Code terminal before release. User-visible results:
-
 - After a reset the card says the figure updates after your next message, instead of saying the limit is reached.
 - "Plenty of room" is never shown beside a limit at the alert level or ahead of pace.
 - Limit alerts are said once across all sessions, merged into one short toast that stays 8 seconds or more.

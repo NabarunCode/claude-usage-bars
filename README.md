@@ -153,7 +153,7 @@ Open `/plugin`, choose **usage-bars**, and change any of these. They apply at on
 | Card size | `card` | `card`: the full card. `line`: one line. `status`: no card, a short entry in the status line. |
 | Language | `auto` | English, Español, Français, Deutsch, Português, 日本語, 中文. `auto` follows your system. |
 | Clock | `auto` | `auto` follows your system. `12h` or `24h` sets how reset times are written. |
-| Limit alert at (%) | `80` | A toast when the 5-hour, weekly or spend limit reaches this %, then at 95% and 100%, said once across all your sessions. `0` keeps only the 95% and 100% alerts. |
+| Limit alert at (%) | `80` | A toast when the 5-hour, weekly or spend limit reaches this %, then at 95% and 100%, said once across all your sessions. `0` keeps only the 95% and 100% alerts. 1 to 100. |
 | Limit alerts | on | Off: no toasts about plan limits at all. The card and the headline still show everything. |
 | Show cost estimates | on | API-rate estimates on the card and in the week pane. |
 | Prompt-cache warning | on | Heads-up 30 seconds before a large prompt cache goes cold while you're idle. |

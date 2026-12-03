@@ -61,7 +61,7 @@
     "alertAt": {
       "type": "number",
       "title": "Limit alert at (%)",
-      "description": "Show a toast when the 5-hour, weekly or spend limit reaches this share, and again at 95% and 100%. 0 keeps only the 95% and 100% alerts.",
+      "description": "Show a toast when the 5-hour, weekly or spend limit reaches this share, and again at 95% and 100%. 0 keeps only the 95% and 100% alerts. 1 to 100.",
       "default": 80
     },
     "limitAlerts": {

@@ -550,7 +550,7 @@ const ja: Partial<Strings> = {
   paneLocal: 'このコンピューターにのみ保存。費用は API 料金での見積もりで、請求額ではありません。',
   high: (title, p) => `${title}: ${p} 使用`,
   resetDone: at => `${at} にリセット済み · 次のメッセージ後に更新`,
-  took: s => `${s} かかりました`,
+  took: s => `所要 ${s}`,
   filled: cmd => `${cmd} を入力欄に入れました。Enter で実行します。`,
   compacting: '会話を圧縮しています…',
   compacted: (b, a) => `圧縮しました: ${b} → ${a} トークン。`,
@@ -559,7 +559,7 @@ const ja: Partial<Strings> = {
   toastNotifyOff: 'リセット通知を取り消しました。',
   toastLimitNoReset: (n, p) => `${n}の ${p}% を使いました。`,
   toastReachedNoReset: n => `${n}を使い切りました。`,
-  paneByDayEmpty: '週間制限が動くにつれて、1〜2日で表示されます。',
+  paneByDayEmpty: '週間制限を使うにつれて、1〜2日で埋まっていきます。',
 }
 
 const zh: Partial<Strings> = {

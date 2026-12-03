@@ -36,7 +36,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at the private [Report a vulnerability](https://github.com/NabarunCode/claude-usage-bars/security/advisories/new) form on the Security tab (it reaches only the maintainer). All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at the private [Report a vulnerability](https://github.com/NabarunCode/claude-usage-bars/security/advisories/new) form on the Security tab (use it for conduct reports too; it reaches only the maintainer). All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 
