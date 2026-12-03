@@ -33,3 +33,4 @@
 .pane.shot{width:560px;background:var(--win);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(13,17,23,.14),0 1px 3px rgba(13,17,23,.08)}
 .pane-title{padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
 .pane .card{border:0}
+.c-accent{color:#d97757}

@@ -52,23 +52,25 @@ The context bar has a red tick where **auto-summary actually starts** for your m
 
 ### Your own share, even with several sessions open
 
-The 5-hour limit is shared by every session on your account. The **Session** column counts only this session's replies, and splits a reply's points by cost with any other session that ran at the same moment. The footer shows what the **last reply** used, a sparkline of recent replies, and the **prompt cache** countdown: re-reading a large cold cache costs a lot, so you get a heads-up 30 seconds before it goes cold while you're idle.
+The 5-hour limit is shared by every session on your account. The **Session** column counts only this session's replies, and splits a reply's share by cost with any other session that ran at the same moment. The footer shows what the **last reply** used, a sparkline of recent replies, and the **prompt cache** countdown: re-reading a large cold cache costs a lot, so you get a heads-up 30 seconds before it goes cold while you're idle.
 
 ### Your week at a glance
 
-Click **This week ▸** (or run `/usage-bars`) for a pane with weekly-limit points used per day, the hours you usually work, the 7-day cost at API rates, and your costliest sessions. It's built from figures kept **on your computer only**.
+Click **This week ▸** (or run `/usage-bars`) for a pane with the share of the weekly limit used each day, the hours you usually work, the 7-day cost at API rates, and your costliest sessions. It's built from figures kept **on your computer only**.
 
-<img src="docs/images/week-pane.png" alt="The This week pane: weekly limit 63% used, about $40 of usage at API rates in the last 7 days, a bar per day of weekly-limit points, an hour-of-day heat strip, and the five costliest sessions" width="60%">
+<img src="docs/images/week-pane.png" alt="The This week pane: weekly limit 63% used, about $40 of usage at API rates in the last 7 days, a bar per day showing the share of the weekly limit used, an hour-of-day heat strip, and the five costliest sessions" width="60%">
 
 ### Out of the way while Claude works
 
-While Claude is replying, the card folds to one line, and keeps the forecast on it when a limit is running out. Click **Show details** to open the full card. Prefer it smaller all the time? Pick the `line` density, or `status` to move everything into the status line.
+While Claude is replying, the card folds to one line, and keeps the forecast on it when a limit is running out. Click **Show details** to open the full card for that reply; the next reply starts folded again. Prefer it smaller all the time? Pick the `line` density, or `status` to move everything into the status line.
 
 <img src="docs/images/card-working.png" alt="The folded one-line card: Context 42%, 5h 38%, Weekly 31%, Session 9%, and a Show details button" width="100%">
 
 ### Light, dark, narrow, and the terminal
 
-The card follows your theme, stacks into two columns in a narrow window or beside an open pane, and in a terminal draws its bars with box characters, pace tick and summary tick included. States also carry a shape (▲ ■), so they don't depend on telling red from green.
+The bars use colors that read on a light and a dark card alike, the card stacks into two columns in a narrow window or beside an open pane, and in a terminal draws its bars with box characters, pace tick and summary tick included. States also carry a shape (▲ ■), so they don't depend on telling red from green. When a column is narrow, a reset time shortens to `↻ 2h 27m` or `↻ Sat` instead of being cut off.
+
+Every button has a key. Press `ctrl+x` then `tab` to move to the card, then `w` for This week, `c` Compact now, `n` Notify me at reset, `x` cancel it, `m` lighter model, `d` show or fold details. The week pane takes the keyboard when you open it with `/usage-bars`, and `Esc` closes it.
 
 <img src="docs/images/terminal.png" alt="The card in a dark terminal, bars drawn as lines of heavy box characters with the pace and summary ticks" width="100%">
 
@@ -108,6 +110,7 @@ claude plugin install usage-bars@claude-usage-bars --scope user
 - **5-hour limit** and **Weekly limit:** how much is used, when it resets, a tick for how far through the window the clock is, and a verdict: under pace, on pace, ahead of pace, or **full in ~X** when it runs out before it resets.
 - **Spend limit:** shown when your account has one.
 - **Session:** how long this session has run, its own share of the 5-hour limit, and an estimated cost at API rates (marked `?` when a model's price is unknown).
+- **The marks on a bar:** `┃` shows how much of the window has passed (a bar ahead of it is using the limit faster than time goes by), and `┊` on the context bar marks where auto-summary starts. The week pane says the same at the bottom.
 - **Footer:** what the last reply used, a sparkline of recent replies, and the prompt-cache countdown.
 
 Costs are local estimates at API rates, not billing figures.
@@ -121,7 +124,8 @@ Open `/plugin`, choose **usage-bars**, and change any of these. They apply at on
 | Card size | `card` | `card`: the full card. `line`: one line. `status`: no card, a short entry in the status line. |
 | Language | `auto` | English, Español, Français, Deutsch, Português, 日本語, 中文. `auto` follows your system. |
 | Clock | `auto` | `12h` or `24h` reset times. |
-| Limit alert at (%) | `80` | Toast when the 5-hour or weekly limit reaches this %, then at 95% and 100%. `0` turns the first one off. |
+| Limit alert at (%) | `80` | Toast when the 5-hour or weekly limit reaches this %, then at 95% and 100%. `0` keeps only the 95% and 100% alerts. |
+| Limit alerts | on | Off: no toasts about plan limits at all. The card and the headline still show everything. |
 | Show cost estimates | on | API-rate estimates on the card and in the week pane. |
 | Prompt-cache warning | on | Heads-up 30 seconds before a large prompt cache goes cold while you're idle. |
 | Chime at reset | off | A soft chime when a limit you asked about resets. |

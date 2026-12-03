@@ -1,7 +1,9 @@
 // The drawings graphical surfaces show: bars, the cache ring, the reply
-// sparkline and the week chart. Each SVG carries its own light and dark
-// colours, so it follows the app's theme, and keeps still for people who ask
-// for reduced motion.
+// sparkline and the week chart. An image cannot see the app's theme (only the
+// system's, which can differ), so every colour here reads on a light and on a
+// dark card alike: mid-tone fills of 3:1 or more against white and near-black,
+// and ticks with a dark core and a white halo, one of which always shows.
+// They keep still for people who ask for reduced motion.
 
 export type Level = 'ok' | 'warn' | 'bad'
 
@@ -9,11 +11,10 @@ export const levelOf = (p: number): Level => (p >= 90 ? 'bad' : p >= 70 ? 'warn'
 
 const STYLE =
   '<style>' +
-  '.trk{fill:#8b8b8b;fill-opacity:.22}.ok{fill:#1a7f37}.warn{fill:#bf8700}.bad{fill:#cf222e}' +
-  '.tick{fill:#24292f}.cmp{fill:#cf222e}.dim{fill:#8b8b8b;fill-opacity:.55}.now{fill:#24292f}.past{fill-opacity:.55}.txt{fill:#57606a;font:10px system-ui,sans-serif}' +
-  // A halo in the surface colour keeps a tick visible on any fill.
+  '.trk{fill:#8b8b8b;fill-opacity:.24}.ok{fill:#2da44e}.warn{fill:#bf8700}.bad{fill:#e5534b}' +
+  '.tick{fill:#1f2328}.cmp{fill:#e5534b}.dim{fill:#8b8b8b;fill-opacity:.5}.now{fill:#8b8b8b}.past{fill-opacity:.55}.txt{fill:#8b8b8b;font:10px system-ui,sans-serif}' +
+  // The halo keeps a tick visible on any fill and on either theme.
   '.tick,.cmp{stroke:#fff;stroke-width:1.5;paint-order:stroke}' +
-  '@media (prefers-color-scheme:dark){.ok{fill:#3fb950}.warn{fill:#d4a72c}.bad{fill:#f85149}.tick{fill:#e6edf3}.now{fill:#e6edf3}.cmp{fill:#ff7b72}.txt{fill:#8b949e}.tick,.cmp{stroke:#16181d}}' +
   '.grow{transform-box:fill-box;transform-origin:left;animation:g .6s cubic-bezier(.2,.8,.2,1) both}' +
   '@keyframes g{from{transform:scaleX(var(--from,1))}to{transform:scaleX(1)}}' +
   '@media (prefers-reduced-motion:reduce){.grow{animation:none}}' +
@@ -97,7 +98,7 @@ export const weekSvg = (days: readonly { label: string; value: number; isToday: 
     .map((d, i) => {
       const x = i * slot + (slot - bw) / 2
       const bh = d.value <= 0 ? 0 : Math.max(2, ((base - top) * d.value) / max)
-      const v = d.value > 0 ? `<text class="txt" x="${(x + bw / 2).toFixed(1)}" y="${(base - bh - 3).toFixed(1)}" text-anchor="middle">${Math.round(d.value)}</text>` : ''
+      const v = d.value > 0 ? `<text class="txt" x="${(x + bw / 2).toFixed(1)}" y="${(base - bh - 3).toFixed(1)}" text-anchor="middle">${Math.round(d.value)}%</text>` : ''
       return (
         `<rect class="trk" x="${x.toFixed(1)}" y="${top}" width="${bw.toFixed(1)}" height="${base - top}" rx="3"/>` +
         (bh > 0 ? `<rect class="${d.isToday ? 'ok' : 'ok past'}" x="${x.toFixed(1)}" y="${(base - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3"/>` : '') +

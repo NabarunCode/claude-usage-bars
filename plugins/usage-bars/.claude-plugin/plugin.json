@@ -61,8 +61,14 @@
     "alertAt": {
       "type": "number",
       "title": "Limit alert at (%)",
-      "description": "Show a toast when the 5-hour or weekly limit reaches this share (and again at 95% and 100%). 0 turns the first alert off.",
+      "description": "Show a toast when the 5-hour or weekly limit reaches this share, and again at 95% and 100%. 0 keeps only the 95% and 100% alerts.",
       "default": 80
+    },
+    "limitAlerts": {
+      "type": "boolean",
+      "title": "Limit alerts",
+      "description": "Toasts when a plan limit nears its end or is about to run out at this pace. Off keeps the card and the headline, with no toasts for limits.",
+      "default": true
     },
     "showCost": {
       "type": "boolean",

@@ -10,13 +10,13 @@ const PAD = { xs: 4, sm: 10, md: 16 }
 const g = v => (v === undefined ? undefined : GAP[v] ?? v)
 const Box = ({ children, flexDirection = 'row', gap, paddingX, paddingY, flexGrow, flexWrap, width, justifyContent, alignItems }) => (
   <div style={{ display: 'flex', flexDirection, gap: g(gap), padding: `${PAD[paddingY] ?? 0}px ${PAD[paddingX] ?? 0}px`,
-    flexGrow, flexWrap, width: width === 0 ? 0 : width, minWidth: 0, justifyContent, alignItems }}>{children}</div>
+    flexGrow, flexWrap, width: width === 0 ? 0 : width, minWidth: 0, justifyContent, alignItems, whiteSpace: 'pre-wrap' }}>{children}</div>
 )
 const SIZE = { footnote: 13, caption: 12 }
 const Text = ({ children, dimColor, size, weight, color, tabular, wrap }) => (
   <span className={color ? 'c-' + color : undefined} style={{
     opacity: dimColor ? 0.62 : undefined, fontSize: SIZE[size], fontWeight: weight === 'semibold' ? 600 : weight === 'medium' ? 500 : undefined,
-    fontVariantNumeric: tabular ? 'tabular-nums' : undefined, whiteSpace: wrap === 'wrap' ? 'normal' : 'pre',
+    fontVariantNumeric: tabular ? 'tabular-nums' : undefined, whiteSpace: wrap === undefined ? undefined : wrap !== 'wrap' ? 'pre' : 'pre-wrap',
     overflow: wrap && wrap !== 'wrap' ? 'hidden' : undefined, textOverflow: wrap && wrap !== 'wrap' ? 'ellipsis' : undefined,
     display: wrap && wrap !== 'wrap' ? 'block' : undefined }}>{children}</span>
 )
@@ -24,8 +24,16 @@ const Svg = ({ source, alt, width, height }) => <img alt={alt} width={width} hei
 const Button = ({ label, plain, variant, onPress }) => (
   <span className={plain ? 'btn' : variant === 'primary' ? 'chip primary' : 'chip'} onClick={onPress}>{label}</span>
 )
-// The terminal draws a button as bracketed bold text, a plain one as dim text.
-const TermButton = ({ label, plain }) => (plain ? <span style={{ opacity: 0.62 }}>{label}</span> : <b>{`[ ${label} ]`}</b>)
+// As the terminal draws them: a plain one "w: label" (its hotkey in the accent colour), others "[ label ]".
+const TermButton = ({ label, plain, hotkey }) =>
+  plain ? (
+    <span style={{ opacity: 0.62 }}>
+      {hotkey ? <span className="c-accent">{`${hotkey}: `}</span> : null}
+      {label}
+    </span>
+  ) : (
+    <b>{`[ ${label} ]`}</b>
+  )
 
 /** A fake engine: the plugin's hooks run against figures a scene sets. */
 function engine(opts) {
