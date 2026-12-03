@@ -3,16 +3,17 @@
 import type { On, SessionContextBreakdown } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 
-import { addSample, contextInfo, forecastWith, replyShare, runwayOf, weeklyByDay } from '../hooks/lib/pace'
+import { addSample, contextInfo, forecastWith, othersSpend, overlapsRunning, replyShare, runwayOf, weeklyByDay } from '../hooks/lib/pace'
+import type { Spend } from '../hooks/lib/pace'
 
 const NOW = Date.UTC(2026, 11, 3, 12)
 const HOUR = 3600_000
 type RL = { kind: string; percentUsed: number; resetsAt?: string }
 type U = { tokens: number; rl: RL[]; costUsd?: number }
 
-function engine(on: On, u: U, toasts: string[] = []) {
+function engine(on: On, u: U, toasts: string[] = [], store: Record<string, unknown> = {}) {
   const clock = mock.clock(on, { now: NOW })
-  mock.store(on, {})
+  mock.store(on, store)
   mock.env(on, { LANG: 'en_US.UTF-8' })
   on('session.usage', () => ({
     value: {
@@ -65,7 +66,7 @@ test("a new session's first reply does not claim the account's whole 5-hour figu
   const ui = await $.ui.mount(CARD)
   const d = await drawn(ui)
   expect(d).not.toContain('62% of 5h')
-  expect(d).toContain('"0%"')
+  expect(d).toContain('"≈0%"')
   await ui.unmount()
 })
 
@@ -182,4 +183,83 @@ test('the arithmetic behind those cases', async () => {
   let s: ReturnType<typeof addSample> = []
   for (const [i, w] of [20, 25, 20, 26, 20, 27].entries()) s = addSample(s, { t: NOW + i * 5 * 60_000, w, wr })
   expect(weeklyByDay(s, () => 'today')).toEqual({ today: 7 })
+})
+
+// From the outside review of 0.2.1.
+
+test('a summary one reply away is not hidden behind a limit 100 minutes off', async () => {
+  // 158k of 160k used, replies adding about 4k each: one reply to the summary.
+  const ctx = contextInfo(156_000, 200_000, 78, 160_000)
+  const five = { kind: 'five_hour', percentUsed: 50, resetsAt: NOW + 3 * HOUR, forecast: forecastWith('five_hour', 50, NOW + 3 * HOUR, NOW, 50 / (100 * 60_000)) }
+  const r = runwayOf([five], ctx, 4_000)
+  expect(r).toEqual({ type: 'limit', kind: 'five_hour', ms: 100 * 60_000, resetsAt: NOW + 3 * HOUR, replies: 1 })
+  // Further off, the limit leads alone as before.
+  expect(runwayOf([five], contextInfo(140_000, 200_000, 70, 160_000), 4_000)).toEqual({ type: 'limit', kind: 'five_hour', ms: 100 * 60_000, resetsAt: NOW + 3 * HOUR })
+})
+
+test('the card shows both the summary and the limit when the summary is next', async ($, on) => {
+  const r = new Date(NOW + 3 * HOUR).toISOString()
+  // Readings 45 minutes apart put the 5-hour limit about 100 minutes off at this pace.
+  const samples = [{ t: NOW - 45 * 60_000, f: 27.5, fr: Date.parse(r) }]
+  const u: U = { tokens: 150_000, rl: [{ kind: 'five_hour', percentUsed: 50, resetsAt: r }], costUsd: 1 }
+  const clock = engine(on, u, [], { samples })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  for (const tokens of [154_000, 158_000]) {
+    await $.prompt.submit(submit)
+    await clock.advance(1_000)
+    u.tokens = tokens
+    await $.turn.complete(done(`t${tokens}`))
+  }
+  const ui = await $.ui.mount(CARD)
+  const d = await drawn(ui)
+  expect(d).toContain('About 1 reply until this conversation is summarized')
+  expect(d).toMatch(/5-hour limit: about \dh \d+m at this pace/)
+  await ui.unmount()
+})
+
+test('too few readings to forecast is not "plenty of room"', async ($, on) => {
+  // Three minutes into a window, no earlier readings: no rate to stand on.
+  engine(on, { tokens: 20_000, rl: [{ kind: 'five_hour', percentUsed: 3, resetsAt: new Date(NOW + 5 * HOUR - 3 * 60_000).toISOString() }] })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount(CARD)
+  const d = await drawn(ui)
+  expect(d).not.toContain('Plenty')
+  expect(d).toContain('Not enough readings yet')
+  await ui.unmount()
+})
+
+test('two overlapping sessions never claim more than the account moved', async () => {
+  // A runs 0-10 min, B 1-11 min; the account goes 20% -> 30% over both.
+  const M = 60_000
+  const logAtAEnd: Spend[] = [{ sid: 'b', start: NOW + M, end: NOW + M, usd: 0, open: true }]
+  const aRunning = overlapsRunning(logAtAEnd, 'a', NOW + 10 * M)
+  expect(aRunning).toBe(true)
+  const a = aRunning ? 0 : replyShare({ start: 20, end: 30, startReset: NOW, endReset: NOW, ownUsd: 1, othersUsd: 0 })!
+  const logAtBEnd: Spend[] = [{ sid: 'a', start: NOW, end: NOW + 10 * M, usd: 1 }]
+  expect(overlapsRunning(logAtBEnd, 'b', NOW + 11 * M)).toBe(false)
+  const b = replyShare({ start: 20, end: 30, startReset: NOW, endReset: NOW, ownUsd: 1, othersUsd: othersSpend(logAtBEnd, 'b', NOW + M, NOW + 11 * M) })!
+  expect(a + b).toBeLessThanOrEqual(10)
+  // Before: A claimed all 10 and B another 5.
+  // A running reply abandoned hours ago no longer blocks anyone.
+  expect(overlapsRunning([{ sid: 'b', start: NOW - 3 * HOUR, end: NOW - 3 * HOUR, usd: 0, open: true }], 'a', NOW)).toBe(false)
+  // Others ran meanwhile and this reply's cost is unknown: no share rather than the whole change.
+  expect(replyShare({ start: 20, end: 30, startReset: NOW, endReset: NOW, ownUsd: undefined, othersUsd: 1 })).toBeUndefined()
+})
+
+test('a reply that overlapped another session still running claims nothing, and says so', async ($, on) => {
+  const r = new Date(NOW + 2 * HOUR).toISOString()
+  const other = { sid: 's2', start: NOW - 30_000, end: NOW - 30_000, usd: 0, open: true }
+  const u: U = { tokens: 20_000, rl: [{ kind: 'five_hour', percentUsed: 20, resetsAt: r }], costUsd: 1 }
+  const clock = engine(on, u, [], { spend: [other] })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.prompt.submit(submit)
+  await clock.advance(60_000)
+  Object.assign(u, { costUsd: 1.5, rl: [{ kind: 'five_hour', percentUsed: 30, resetsAt: r }] })
+  await $.turn.complete(done('t1'))
+  const ui = await $.ui.mount(CARD)
+  const d = await drawn(ui)
+  expect(d).not.toContain('10% of 5h')
+  expect(d).toContain('some replies left out')
+  expect(d).toContain('≈0%')
+  await ui.unmount()
 })

@@ -23,6 +23,7 @@ const growth = atom({ plugin: 'usage-bars', key: 'growth' } as const, [], { shap
 const alarm = atom({ plugin: 'usage-bars', key: 'alarm' } as const, null, { shape: SHAPE })
 const tick = atom({ plugin: 'usage-bars', key: 'tick' } as const, 0)
 const expandWhileWorking = atom({ plugin: 'usage-bars', key: 'expandWhileWorking' } as const, false)
+const sharePartial = atom({ plugin: 'usage-bars', key: 'sharePartial' } as const, false)
 
 type Tone = 'warning' | 'error' | undefined
 const toneOf = (l: Level): Tone => (l === 'bad' ? 'error' : l === 'warn' ? 'warning' : undefined)
@@ -73,6 +74,7 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
   const spend = views.find(l => l.kind === 'spend_limit')
   const sharePts = await read($, sessionPts)
   const used = five ? (sharePts ?? 0) : undefined
+  const partial = await read($, sharePartial)
   const g = await read($, growth)
   const avgGrowth = g.length >= 2 ? g.reduce((a, b) => a + b, 0) / g.length : undefined
   const runway = runwayOf(views.filter(l => !isStale(l)), info, avgGrowth, settings.alertAt)
@@ -87,11 +89,11 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
 
   // One line: while Claude is replying, or for people who chose it.
   if ((working && !expanded) || settings.density === 'line') {
-    const seg = (key: string, label: string, percent: number, tone: Tone) => (
+    const seg = (key: string, label: string, percent: number, tone: Tone, approx = false) => (
       <Text key={key} size="caption">
         <Text dimColor>{`${label} `}</Text>
         <Text weight="semibold" tabular color={tone}>
-          {`${glyphOf(tone)}${pct(percent)}`}
+          {`${glyphOf(tone)}${approx ? '≈' : ''}${approx ? pctSmall(percent) : pct(percent)}`}
         </Text>
       </Text>
     )
@@ -107,6 +109,13 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
           {`▲ ${t.workLeft(fmtSpan(runway.ms))}`}
         </Text>,
       )
+      if (runway.replies !== undefined) {
+        segs.unshift(
+          <Text key="runway-ctx" size="caption" weight="semibold" color="warning">
+            {`▲ ${t.repliesLeft(runway.replies)}`}
+          </Text>,
+        )
+      }
     } else if (runway.type === 'reached') {
       segs.unshift(
         <Text key="runway" size="caption" weight="semibold" color="error">
@@ -114,7 +123,7 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
         </Text>,
       )
     }
-    if (used !== undefined) segs.push(seg('session', t.session, used, undefined))
+    if (used !== undefined) segs.push(seg('session', t.session, used, undefined, true))
     segs.push(
       <Text key="time" dimColor size="caption" tabular>
         {fmtDuration(now - s.startedAt)}
@@ -276,9 +285,9 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
     cell(
       'session',
       `${t.session} · ${fmtDuration(now - s.startedAt)}`,
-      used === undefined ? '' : pctSmall(used),
+      used === undefined ? '' : `≈${pctSmall(used)}`,
       used === undefined ? bar('session', null, t.session) : bar('session', used, t.session),
-      used === undefined ? (costText ?? (settings.showCost ? t.noCost : ' ')) : `${t.of5h}${costText ? ` · ${costText}` : ''}`,
+      used === undefined ? (costText ?? (settings.showCost ? t.noCost : ' ')) : `${partial ? t.sharePartial : t.of5h}${costText ? ` · ${costText}` : ''}`,
     ),
   )
   const rows: RenderChildren[][] = []
@@ -296,7 +305,7 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
   const series = marks.map(m => (m.pts !== undefined ? m.pts : (m.usd ?? 0)))
   const lastParts = lastR
     ? [
-        lastR.fivePts !== undefined ? t.ofFiveH(pctSmall(lastR.fivePts)) : undefined,
+        lastR.fivePts !== undefined ? t.ofFiveH(`≈${pctSmall(lastR.fivePts)}`) : undefined,
         settings.showCost && lastR.usd !== undefined ? `≈ ${fmtUsd(lastR.usd)}` : undefined,
         t.took(fmtSeconds(lastR.seconds)),
       ].filter(Boolean)
@@ -422,6 +431,13 @@ const drawRunway = (Text: any, c: Ctx, r: Runway, now: number) => {
       </Text>
     )
   }
+  if (r.type === 'early') {
+    return (
+      <Text key="runway" dimColor size="footnote" wrap="truncate-end">
+        {t.early}
+      </Text>
+    )
+  }
   if (r.type === 'context') {
     return (
       <Text key="runway" size="footnote" weight="semibold" color="warning" wrap="truncate-end">
@@ -434,6 +450,15 @@ const drawRunway = (Text: any, c: Ctx, r: Runway, now: number) => {
     return (
       <Text key="runway" size="footnote" weight="semibold" color="error" wrap="truncate-end">
         {`■ ${t.reached(c.titleOf(r.kind), fmtSpan(Math.max(0, left)), when(r.resetsAt, r.kind))}`}
+      </Text>
+    )
+  }
+  if (r.replies !== undefined) {
+    // The summary is a reply or two away: it leads, and the limit still shows.
+    return (
+      <Text key="runway" size="footnote" wrap="wrap">
+        <Text weight="semibold" color="warning">{`▲ ${t.repliesLeft(r.replies)}`}</Text>
+        <Text dimColor>{` · ${t.limitAtPace(c.titleOf(r.kind), fmtSpan(r.ms))}`}</Text>
       </Text>
     )
   }

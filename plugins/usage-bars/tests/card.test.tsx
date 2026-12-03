@@ -222,7 +222,7 @@ test("a finished reply counts toward this session's share and the last-reply lin
   const ui = await $.ui.mount({ ...CARD, surface: 'desktop' })
   expect(await texts(ui, /Last reply/)).toMatch(/1m 35s/)
   expect(await texts(ui, /\$0\.50/)).toBeDefined()
-  expect(await texts(ui, /^6%$/)).toBe('6%')
+  expect(await texts(ui, /^≈6%$/)).toBe('≈6%')
   await ui.unmount()
 })
 

@@ -1,6 +1,6 @@
 {
   "name": "usage-bars",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Claude Code plugin: live bars for your context window, 5-hour and weekly limits and session cost above the prompt, with a runway forecast, limit alerts, a prompt-cache timer and a weekly history.",
   "author": {
     "name": "NabarunCode",
