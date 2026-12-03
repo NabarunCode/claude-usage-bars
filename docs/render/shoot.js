@@ -64,10 +64,15 @@ const scenes = [
   { file: 'card-ahead-of-pace.png', theme: 'light', sc: 'hot', kind: 'card' },
   { file: 'card-dark.png', theme: '', sc: 'hot', kind: 'card' },
   { file: 'card-working.png', theme: 'light', sc: 'normal', kind: 'card', working: true },
+  { file: 'card-working-dark.png', theme: '', sc: 'normal', kind: 'card', working: true },
   { file: 'terminal.png', theme: 'dark', sc: 'hot', kind: 'term' },
-  { file: 'toast.png', theme: 'light', sc: 'hot', kind: 'toast' },
+  // The toast over the folded line, so it doesn't repeat the full card.
+  { file: 'toast.png', theme: 'light', sc: 'hot', kind: 'toast', working: true },
+  { file: 'toast-dark.png', theme: '', sc: 'hot', kind: 'toast', working: true },
   { file: 'week-pane.png', theme: 'light', sc: 'week', kind: 'pane' },
+  { file: 'week-pane-dark.png', theme: '', sc: 'week', kind: 'pane' },
   { file: 'card-narrow.png', theme: 'light', sc: 'normal', kind: 'card', columns: 58, width: 470 },
+  { file: 'card-narrow-dark.png', theme: '', sc: 'normal', kind: 'card', columns: 58, width: 470 },
 ]
 ;(async () => {
   const CACHE = path.join(__dirname, '.cache')
@@ -95,6 +100,7 @@ const scenes = [
     if (s.file === 'card-ahead-of-pace.png') console.log('toasts:', out.toasts)
     await p.locator('.frame').screenshot({ path: path.join(OUT, s.file), omitBackground: true })
     if (s.file === 'card-ahead-of-pace.png') await p.locator('.dock').screenshot({ path: path.join(CACHE, 'card-bare.png'), omitBackground: true })
+    if (s.file === 'card-dark.png') await p.locator('.dock').screenshot({ path: path.join(CACHE, 'card-bare-dark.png'), omitBackground: true })
     await p.close()
   }
   await b.close()

@@ -15,10 +15,10 @@ const lerpKeys = (keys, t) => {
   }
   return keys[keys.length - 1][1]
 }
-const CTX = [[0, 18], [2.6, 18], [6, 47], [8.6, 47], [13, 80]]
-const FIVE = [[0, 22], [2.6, 22], [6, 38], [8.6, 38], [13, 74]]
-const WEEK = [[0, 30], [2.6, 30], [6, 31.5], [8.6, 31.5], [13, 34]]
-const COST = [[0, 0.84], [2.6, 0.84], [6, 2.31], [8.6, 2.31], [13, 5.4]]
+const CTX = [[0, 18], [2.6, 18], [5.2, 47], [8.6, 47], [12.3, 80]]
+const FIVE = [[0, 22], [2.6, 22], [5.2, 38], [8.6, 38], [12.3, 74]]
+const WEEK = [[0, 30], [2.6, 30], [5.2, 31.5], [8.6, 31.5], [12.3, 34]]
+const COST = [[0, 0.84], [2.6, 0.84], [5.2, 2.31], [8.6, 2.31], [12.3, 5.4]]
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const tool = (name, arg) => `<div class="tool"><b>●</b> ${name} <span style="opacity:.8">${esc(arg)}</span></div>`
@@ -38,17 +38,22 @@ window.setup = async theme => {
   s = window.makeSession(document.getElementById('card'))
 }
 
+// Claude Code reports usage as each tool call lands, so readings move in steps.
+const TICKS = [0, ...T1.map(x => x[0]), ...T2.map(x => x[0])]
+const tickOf = t => TICKS.filter(x => x <= t).pop() ?? 0
+
 window.setFrame = async t => {
   const now = T0 + t * SIM
   s.setNow(now)
+  const r = tickOf(t)
   s.setUsage({
     startedAt: T0 - 52 * 60_000,
-    context: { tokens: Math.round(lerpKeys(CTX, t) * 2000), window: 200_000, percent: lerpKeys(CTX, t) },
+    context: { tokens: Math.round(lerpKeys(CTX, r) * 2000), window: 200_000, percent: lerpKeys(CTX, r) },
     rateLimits: [
-      { kind: 'five_hour', percentUsed: lerpKeys(FIVE, t), resetsAt: FIVE_RESET },
-      { kind: 'seven_day', percentUsed: lerpKeys(WEEK, t), resetsAt: WEEK_RESET },
+      { kind: 'five_hour', percentUsed: lerpKeys(FIVE, r), resetsAt: FIVE_RESET },
+      { kind: 'seven_day', percentUsed: lerpKeys(WEEK, r), resetsAt: WEEK_RESET },
     ],
-    cost: { usd: lerpKeys(COST, t) },
+    cost: { usd: lerpKeys(COST, r) },
   })
   await once('start', t, 0, () => s.fire('session.start'))
   await once('p1', t, 2.6, () => s.fire('prompt.submit'))
@@ -86,8 +91,10 @@ window.setFrame = async t => {
   const caret = Math.floor(t * 2.5) % 2 === 0 ? '<span class="caret"></span>' : ''
   document.getElementById('prompt').innerHTML = p ? `<span class="typed">${esc(p)}</span>${caret}` : `Reply to Claude…`
 
-  // Toasts the plugin raised, shown for 4 video seconds
-  const live = s.toasts.filter(x => now - x.at < 4 * SIM).slice(-1)
+  // Toasts the plugin raised, shown for up to 4 video seconds
+  // A toast stays until the readings move on, so it never disagrees with the card.
+  const since = T0 + (TICKS.includes(r) ? r : 0) * SIM
+  const live = s.toasts.filter(x => now - x.at < 4 * SIM && (x.at >= since || r >= TICKS[TICKS.length - 1])).slice(-1)
   document.getElementById('toast').innerHTML = live.map(x => `<div class="toast"><i>⚠</i><span>${esc(x.text)}</span></div>`).join('')
 }
 window.END = END

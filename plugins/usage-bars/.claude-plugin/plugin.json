@@ -1,6 +1,6 @@
 {
   "name": "usage-bars",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Claude Code plugin: live bars for your context window, 5-hour and weekly limits and session cost above the prompt, with a runway forecast, limit alerts, a prompt-cache timer and a weekly history.",
   "author": {
     "name": "NabarunCode",
@@ -61,7 +61,7 @@
     "alertAt": {
       "type": "number",
       "title": "Limit alert at (%)",
-      "description": "Show a toast when the 5-hour or weekly limit reaches this share, and again at 95% and 100%. 0 keeps only the 95% and 100% alerts.",
+      "description": "Show a toast when the 5-hour, weekly or spend limit reaches this share, and again at 95% and 100%. 0 keeps only the 95% and 100% alerts.",
       "default": 80
     },
     "limitAlerts": {

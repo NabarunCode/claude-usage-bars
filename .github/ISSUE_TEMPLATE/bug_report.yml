@@ -1,0 +1,60 @@
+name: Bug report
+description: The card is missing, wrong, or looks broken
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where you run Claude Code
+      options:
+        - Terminal
+        - Desktop app (Code tab)
+        - claude.ai/code or the mobile app
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: usage-bars version
+      description: The Version line under usage-bars in `claude plugin list`.
+      placeholder: "0.2.1"
+    validations:
+      required: true
+  - type: input
+    id: claude
+    attributes:
+      label: "`claude --version`"
+    validations:
+      required: true
+  - type: input
+    id: settings
+    attributes:
+      label: Card size and Language settings
+      description: From /plugin, usage-bars. Leave blank if you never changed them.
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Crop out or hide anything private before attaching.

@@ -45,7 +45,7 @@ const css = `
   await shot(1280, 280, `<div class="b ${theme}" style="width:1280px;height:280px;padding:0 56px 0 64px"><div class="grid"></div><div class="fade"></div>
     <div style="position:relative;display:flex;justify-content:space-between;align-items:center;gap:40px;height:100%">
       <div class="small">${title}</div>
-      <img class="card" src="${img('card-bare.png')}" style="width:560px;flex-shrink:0">
+      <img class="card" src="${img(theme ? 'card-bare-dark.png' : 'card-bare.png')}" style="width:560px;flex-shrink:0">
     </div></div>`, theme ? 'banner-dark.png' : 'banner.png')
   }
   await shot(1280, 640, `<div class="b" style="width:1280px;height:640px;padding:72px 80px"><div class="grid"></div>
