@@ -8,7 +8,7 @@ import type { Forecast, LimitView, Runway } from './lib/pace'
 import { read as readStore } from './lib/store'
 import { BAR_W, BLANK_SVG, SVG_H, barSvg, hoursSvg, levelOf, ringSvg, sparkSvg, weekSvg } from './lib/svg'
 import type { Level } from './lib/svg'
-import { PANE_ID, armAlarm, cancelAlarm, fillPrompt, openPane, toggleExpanded } from './runtime'
+import { PANE_ID, armAlarm, cancelAlarm, compactNow, fillPrompt, openPane, toggleExpanded } from './runtime'
 import type { Ctx } from './runtime'
 
 export { PANE_ID }
@@ -66,6 +66,8 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
 
   const info = contextInfo(s.contextTokens, s.contextWindow, s.contextPercent, s.compactAt)
   const views: LimitView[] = s.limits.map(l => ({ ...l, forecast: forecastWith(l.kind, l.percentUsed, l.resetsAt, now, s.rates[l.kind]) }))
+  // A limit past its reset: the figure is old until the next response brings a new one.
+  const isStale = (l: LimitView) => l.resetsAt !== undefined && l.resetsAt <= now
   const five = views.find(l => l.kind === 'five_hour')
   const week = views.find(l => l.kind === 'seven_day')
   const spend = views.find(l => l.kind === 'spend_limit')
@@ -73,7 +75,7 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
   const used = five ? (sharePts ?? 0) : undefined
   const g = await read($, growth)
   const avgGrowth = g.length >= 2 ? g.reduce((a, b) => a + b, 0) / g.length : undefined
-  const runway = runwayOf(views, info, avgGrowth)
+  const runway = runwayOf(views.filter(l => !isStale(l)), info, avgGrowth, settings.alertAt)
   const animate = now - s.takenAt < 1500
   const ctxLevel = levelOf(info.fill)
 
@@ -95,9 +97,23 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
     )
     const limTone = (l: LimitView) => (l.percentUsed >= 90 ? 'error' : (l.forecast.verdict?.tone ?? toneOf(levelOf(l.percentUsed))))
     const segs = [seg('ctx', t.context, info.percent, toneOf(ctxLevel))]
-    if (five) segs.push(seg('5h', t.short5h, five.percentUsed, limTone(five)))
-    if (week) segs.push(seg('7d', t.shortWeek, week.percentUsed, limTone(week)))
-    if (spend) segs.push(seg('sp', t.spend, spend.percentUsed, limTone(spend)))
+    for (const [key, label, l] of [['5h', t.short5h, five], ['7d', t.shortWeek, week], ['sp', t.spend, spend]] as const) {
+      if (l && !isStale(l)) segs.push(seg(key, label, l.percentUsed, limTone(l)))
+    }
+    // The forecast matters most while Claude works: keep it on the one line.
+    if (runway.type === 'limit') {
+      segs.unshift(
+        <Text key="runway" size="caption" weight="semibold" color="warning">
+          {`▲ ${t.workLeft(fmtSpan(runway.ms))}`}
+        </Text>,
+      )
+    } else if (runway.type === 'reached') {
+      segs.unshift(
+        <Text key="runway" size="caption" weight="semibold" color="error">
+          {`■ ${c.titleOf(runway.kind)}: ${t.limitReached}`}
+        </Text>,
+      )
+    }
     if (used !== undefined) segs.push(seg('session', t.session, used, undefined))
     segs.push(
       <Text key="time" dimColor size="caption" tabular>
@@ -193,7 +209,7 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
           ) : (
             <Text dimColor>{`${sub} · `}</Text>
           )}
-          {note.tone ? <Text dimColor>{` · ${sub}`}</Text> : <Text dimColor>{note.text}</Text>}
+          {note.tone ? sub ? <Text dimColor>{` · ${sub}`}</Text> : null : <Text dimColor>{note.text}</Text>}
         </Text>
       )}
     </Box>
@@ -215,19 +231,29 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
         level: ctxLevel,
         alt: info.compactPercent === undefined ? '' : `, summary starts at ${Math.round(info.compactPercent)}%`,
       }),
-      ctxSub,
+      // Near the summary point the caption takes the bar's colour and a shape too.
+      ctxLevel === 'ok' ? ctxSub : '',
+      ctxLevel === 'ok' ? undefined : { text: ctxSub, tone: toneOf(ctxLevel) },
     ),
   ]
   for (const l of [five, week, spend]) {
     if (!l) continue
     const weekly = l.kind !== 'five_hour'
+    if (isStale(l)) {
+      cellNodes.push(cell(l.kind, c.titleOf(l.kind), '', bar(l.kind, null, c.titleOf(l.kind)), t.resetDone(c.clockAt(l.resetsAt!))))
+      continue
+    }
     const pace = l.kind === 'spend_limit' ? undefined : l.forecast.pace
+    // The bar takes the forecast's colour too, so it never looks fine while the text says it runs out.
+    const v = l.forecast.verdict
+    const level: Level =
+      levelOf(l.percentUsed) === 'bad' || v?.tone === 'error' ? 'bad' : levelOf(l.percentUsed) === 'warn' || v?.tone === 'warning' ? 'warn' : 'ok'
     cellNodes.push(
       cell(
         l.kind,
         c.titleOf(l.kind),
         pct(l.percentUsed),
-        bar(l.kind, l.percentUsed, c.titleOf(l.kind), { pace }),
+        bar(l.kind, l.percentUsed, c.titleOf(l.kind), { pace, level }),
         c.resetCaption(l.resetsAt, now, weekly),
         verdictText(c, l.forecast),
       ),
@@ -235,7 +261,7 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
   }
   // Session: its own replies' share of the 5-hour limit, like the other bars.
   const costText =
-    settings.showCost && s.costUsd !== undefined ? `${t.apiCost(fmtUsd(s.costUsd))}${s.costIsRough ? '?' : ''}` : undefined
+    settings.showCost && s.costUsd !== undefined ? t.apiCost(`${fmtUsd(s.costUsd)}${s.costIsRough ? '?' : ''}`) : undefined
   cellNodes.push(
     cell(
       'session',
@@ -262,7 +288,7 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
     ? [
         lastR.fivePts !== undefined ? t.ofFiveH(pctSmall(lastR.fivePts)) : undefined,
         settings.showCost && lastR.usd !== undefined ? `≈ ${fmtUsd(lastR.usd)}` : undefined,
-        fmtSeconds(lastR.seconds),
+        t.took(fmtSeconds(lastR.seconds)),
       ].filter(Boolean)
     : []
   const spark =
@@ -317,11 +343,16 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
   // One-click actions, only when they help right now.
   const chips: RenderChildren[] = []
   if (info.compactAt !== undefined && info.fill >= 75 && !working) {
-    chips.push(<Button key="compact" variant="primary" label={t.compactNow} onPress={() => fillPrompt($, '/compact')} />)
+    chips.push(<Button key="compact" variant="primary" label={t.compactNow} onPress={() => compactNow($)} />)
   }
   const al = await read($, alarm)
   if (al && al.at > now) {
-    chips.push(<Button key="alarm" label={`${t.notifySet(c.clockAt(al.at))} · ${t.cancel}`} onPress={() => cancelAlarm($)} />)
+    chips.push(
+      <Text key="alarmset" size="caption" color="success">
+        {`● ${t.notifySet(c.clockAt(al.at))}`}
+      </Text>,
+    )
+    chips.push(<Button key="alarm" plain dimColor label={t.cancel} onPress={() => cancelAlarm($)} />)
   } else {
     // A limit used up, about to run out at this pace, or nearly full.
     const target =
@@ -371,6 +402,13 @@ const drawRunway = (Text: any, c: Ctx, r: Runway, now: number) => {
     return (
       <Text key="runway" dimColor size="footnote" wrap="truncate-end">
         {t.plenty}
+      </Text>
+    )
+  }
+  if (r.type === 'high') {
+    return (
+      <Text key="runway" size="footnote" weight="semibold" color={r.percent >= 90 ? 'error' : 'warning'} wrap="truncate-end">
+        {`${r.percent >= 90 ? '■' : '▲'} ${t.high(c.titleOf(r.kind), pct(r.percent))}`}
       </Text>
     )
   }
@@ -507,7 +545,7 @@ export async function drawPane($: EngineInterface, e: RenderInput<'Pane'>, c: Ct
         <Box key="top" flexDirection="column">
           {top.map(x => (
             <Box key={x.sid} flexDirection="row" justifyContent="space-between" gap="md">
-              <Text wrap="truncate-end">{`${x.folder || '—'}  ·  ${fmtWeekday(dayKey(x.lastAt), c.locale)}`}</Text>
+              <Text wrap="truncate-end">{`${x.folder || '~'}  ·  ${fmtWeekday(dayKey(x.lastAt), c.locale)}`}</Text>
               <Text dimColor tabular>
                 {`${c.settings.showCost ? `${fmtUsd(x.usd)}  ·  ` : ''}${t.paneReplies(x.replies)}`}
               </Text>

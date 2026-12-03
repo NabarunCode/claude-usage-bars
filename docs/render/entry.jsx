@@ -24,6 +24,8 @@ const Svg = ({ source, alt, width, height }) => <img alt={alt} width={width} hei
 const Button = ({ label, plain, variant, onPress }) => (
   <span className={plain ? 'btn' : variant === 'primary' ? 'chip primary' : 'chip'} onClick={onPress}>{label}</span>
 )
+// The terminal draws a button as bracketed bold text, a plain one as dim text.
+const TermButton = ({ label, plain }) => (plain ? <span style={{ opacity: 0.62 }}>{label}</span> : <b>{`[ ${label} ]`}</b>)
 
 /** A fake engine: the plugin's hooks run against figures a scene sets. */
 function engine(opts) {
@@ -55,7 +57,7 @@ function engine(opts) {
     ui: {
       toast: t => sim.toasts.push({ text: t, at: sim.now }), status: t => { sim.statusLine = t },
       notify: async () => ({}), cancelNotify: async () => {}, open: async o => { sim.opened.push(o.id) },
-      resolve: () => (opts.terminal ? { Box, Text, Button } : { Box, Text, Svg, Button }),
+      resolve: () => (opts.terminal ? { Box, Text, Button: TermButton } : { Box, Text, Svg, Button }),
     },
   }
   const find = (ev, e) => handlers.find(h => h.ev === ev && Object.entries(h.match).every(([k, v]) => e[k] === v))
@@ -63,7 +65,8 @@ function engine(opts) {
   return {
     $, sim,
     fire: async (ev, e = {}) => { const h = find(ev, e); return h ? h.fn($, e, pass) : undefined },
-    draw: (component, props, requestId) => find('ui.render', { component, requestId })?.fn($, { component, requestId, props }, pass),
+    draw: (component, props, requestId) =>
+      find('ui.render', { component, requestId })?.fn($, { component, requestId, surface: opts.terminal ? 'terminal' : 'desktop', props }, pass),
   }
 }
 

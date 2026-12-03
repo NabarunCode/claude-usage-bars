@@ -10,8 +10,10 @@ export const levelOf = (p: number): Level => (p >= 90 ? 'bad' : p >= 70 ? 'warn'
 const STYLE =
   '<style>' +
   '.trk{fill:#8b8b8b;fill-opacity:.22}.ok{fill:#1a7f37}.warn{fill:#bf8700}.bad{fill:#cf222e}' +
-  '.tick{fill:#57606a}.cmp{fill:#cf222e}.dim{fill:#8b8b8b;fill-opacity:.55}.txt{fill:#57606a;font:10px system-ui,sans-serif}' +
-  '@media (prefers-color-scheme:dark){.ok{fill:#3fb950}.warn{fill:#d4a72c}.bad{fill:#f85149}.tick{fill:#8b949e}.cmp{fill:#f85149}.txt{fill:#8b949e}}' +
+  '.tick{fill:#24292f}.cmp{fill:#cf222e}.dim{fill:#8b8b8b;fill-opacity:.55}.now{fill:#24292f}.past{fill-opacity:.55}.txt{fill:#57606a;font:10px system-ui,sans-serif}' +
+  // A halo in the surface colour keeps a tick visible on any fill.
+  '.tick,.cmp{stroke:#fff;stroke-width:1.5;paint-order:stroke}' +
+  '@media (prefers-color-scheme:dark){.ok{fill:#3fb950}.warn{fill:#d4a72c}.bad{fill:#f85149}.tick{fill:#e6edf3}.now{fill:#e6edf3}.cmp{fill:#ff7b72}.txt{fill:#8b949e}.tick,.cmp{stroke:#16181d}}' +
   '.grow{transform-box:fill-box;transform-origin:left;animation:g .6s cubic-bezier(.2,.8,.2,1) both}' +
   '@keyframes g{from{transform:scaleX(var(--from,1))}to{transform:scaleX(1)}}' +
   '@media (prefers-reduced-motion:reduce){.grow{animation:none}}' +
@@ -75,7 +77,7 @@ export const sparkSvg = (values: readonly number[]) => {
   const bars = values
     .map((v, i) => {
       const bh = Math.max(1.5, (h * v) / max)
-      return `<rect class="${i === values.length - 1 ? 'warn' : 'dim'}" x="${i * (bw + gap)}" y="${(h - bh).toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="1"/>`
+      return `<rect class="${i === values.length - 1 ? 'now' : 'dim'}" x="${i * (bw + gap)}" y="${(h - bh).toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="1"/>`
     })
     .join('')
   return { source: `${open(w, h)}${bars}</svg>`, width: w, height: h }
@@ -98,9 +100,9 @@ export const weekSvg = (days: readonly { label: string; value: number; isToday: 
       const v = d.value > 0 ? `<text class="txt" x="${(x + bw / 2).toFixed(1)}" y="${(base - bh - 3).toFixed(1)}" text-anchor="middle">${Math.round(d.value)}</text>` : ''
       return (
         `<rect class="trk" x="${x.toFixed(1)}" y="${top}" width="${bw.toFixed(1)}" height="${base - top}" rx="3"/>` +
-        (bh > 0 ? `<rect class="${d.isToday ? 'warn' : 'ok'}" x="${x.toFixed(1)}" y="${(base - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3"/>` : '') +
+        (bh > 0 ? `<rect class="${d.isToday ? 'ok' : 'ok past'}" x="${x.toFixed(1)}" y="${(base - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3"/>` : '') +
         v +
-        `<text class="txt" x="${(x + bw / 2).toFixed(1)}" y="${h - 3}" text-anchor="middle">${esc(d.label)}</text>`
+        `<text class="txt" x="${(x + bw / 2).toFixed(1)}" y="${h - 3}" text-anchor="middle"${d.isToday ? ' font-weight="700"' : ''}>${esc(d.label)}</text>`
       )
     })
     .join('')

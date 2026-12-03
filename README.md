@@ -36,19 +36,19 @@ The top of the card names whatever stops your work first, at your recent pace: *
 
 Forecasts use your **recent** rate (the last 45 minutes for the 5-hour limit, the last day for the weekly one), not the average since the window opened, so a burst of heavy work shows up right away. The readings are shared by every Claude Code session on your computer, so two sessions at once don't fool it.
 
-<img src="docs/images/card-ahead-of-pace.png" alt="The card. Headline: About 42m of work left, at this pace the 5-hour limit runs out first. Context 79% with a red tick where summary starts and '~9k until summary'. 5-hour limit 81%, 'full in ~42m'. Weekly 72%, 'full in ~1d 13h'. Session 34%. Buttons: Compact now, Notify me at reset, Use a lighter model" width="100%">
+<img src="docs/images/card-ahead-of-pace.png" alt="The card. Headline: About 42m of work left, at this pace the 5-hour limit runs out first. Context 79% with a red tick where summary starts and '~9k until summary' in red with a square. 5-hour limit 81%, amber, 'full in ~42m'. Weekly 72%, amber, 'full in ~1d 13h'. Session 34%, its share of the 5-hour limit. Buttons: Compact now, Notify me at reset, Use a lighter model" width="100%">
 
 ### Buttons that show up only when they help
 
-- **Compact now** when the context is close to the point Claude Code summarizes it. It puts `/compact` in the prompt box for you to send.
+- **Compact now** when the context is close to the point Claude Code summarizes it. It runs `/compact` (or, where a plugin may not run it, puts it in the prompt box for you to send).
 - **Notify me at reset** when a limit is used up or about to be. You get a notification (and an optional soft chime) the moment it resets, even if you've walked away.
-- **Use a lighter model** when the weekly limit is running hot on a large model. It fills in `/model sonnet`.
+- **Use a lighter model** when the weekly limit is running hot on a large model. It puts `/model sonnet` in the prompt box; press Enter to switch.
 
 ### The real summary point, not a guess
 
-The context bar has a red tick where **auto-summary actually starts** for your model and settings, and the caption counts the tokens left before it. Warnings come at 85% and 95% of that point (or 80% and 90% of the window when auto-summary is off). When the last few replies grew the context fast, the headline says how many replies you have left.
+The context bar has a red tick where **auto-summary actually starts** for your model and settings, and the caption counts the tokens left before it. Warnings come at 85% and 95% of that point, short enough to read at a glance, and each limit alert is said once across all your sessions (or 80% and 90% of the window when auto-summary is off). When the last few replies grew the context fast, the headline says how many replies you have left.
 
-<img src="docs/images/toast.png" alt="A toast above the card: You've used 81% of the 5-hour limit. It resets at 11:38 AM." width="100%">
+<img src="docs/images/toast.png" alt="A toast above the card: The 5-hour limit is 81% used. Resets 11:38 AM." width="100%">
 
 ### Your own share, even with several sessions open
 
@@ -62,7 +62,7 @@ Click **This week ▸** (or run `/usage-bars`) for a pane with weekly-limit poin
 
 ### Out of the way while Claude works
 
-While Claude is replying, the card folds to one line. Click **Show details** to open the full card. Prefer it smaller all the time? Pick the `line` density, or `status` to move everything into the status line.
+While Claude is replying, the card folds to one line, and keeps the forecast on it when a limit is running out. Click **Show details** to open the full card. Prefer it smaller all the time? Pick the `line` density, or `status` to move everything into the status line.
 
 <img src="docs/images/card-working.png" alt="The folded one-line card: Context 42%, 5h 38%, Weekly 31%, Session 9%, and a Show details button" width="100%">
 

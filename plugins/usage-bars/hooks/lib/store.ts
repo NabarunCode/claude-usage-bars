@@ -3,6 +3,8 @@
 
 import type { EngineInterface } from 'claude-code'
 
+import type { AlertState } from '../../types'
+
 import type { Sample, Spend } from './pace'
 
 export type DayStat = { usd: number; replies: number; hours: number[] }
@@ -15,6 +17,8 @@ export type StoreShape = {
   sessions: SessionRec[]
   /** The reset time of the last window a "fresh start" was announced for, by kind. */
   greeted: Record<string, number>
+  /** Which limit alerts were shown in each limit's current window, by kind. */
+  alerts: Record<string, AlertState>
 }
 
 export async function read<K extends keyof StoreShape>($: EngineInterface, key: K, fallback: StoreShape[K]): Promise<StoreShape[K]> {

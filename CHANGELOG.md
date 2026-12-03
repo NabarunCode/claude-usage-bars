@@ -22,6 +22,18 @@
 - A prompt sent while Claude is still replying no longer splits the reply's figures in two.
 - Reset times follow your locale and clock setting; costs from a model with no known price are marked `?`.
 
+**Checked before release**
+
+A review board (QA, UI/UX, visual, usability, accessibility) and a run in a real Claude Code terminal found and fixed these before the release:
+
+- Terminal bars were blank; drawing no longer writes state; a narrow band (pane open) stacks to two columns.
+- A new session's first reply no longer claims the whole account's 5-hour figure, and a helper agent finishing no longer cuts a reply's measurement short.
+- After a reset the card no longer says the limit is reached; it says the figure updates after your next message.
+- "Plenty of room" is never shown beside a limit at the alert level or ahead of pace (a spend limit at 97%, say).
+- Limit alerts are said once across all sessions, merged into one short toast that stays 8 seconds or more.
+- Bars take the forecast's colour, the context caption carries a shape when it turns amber or red, and ticks keep a halo so they show on any fill.
+- Timers and the reset alarm come back after the plugin reloads.
+
 **Look**
 
 - Bars ease to their new value, follow the light or dark theme, and states carry a shape (▲ ■) as well as a colour.

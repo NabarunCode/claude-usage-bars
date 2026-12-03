@@ -53,6 +53,13 @@ export type Strings = {
   toastFresh: (name: string) => string
   toastCache: (seconds: number, tokens: string) => string
   toastNotifySet: (at: string) => string
+  toastNotifyOff: string
+  toastLimitNoReset: (name: string, pct: number) => string
+  toastReachedNoReset: (name: string) => string
+  high: (title: string, pct: string) => string
+  resetDone: (at: string) => string
+  took: (s: string) => string
+  filled: (cmd: string) => string
   notifyTitle: string
   notifyBody: (name: string) => string
   commandDescription: string
@@ -71,6 +78,8 @@ export type Strings = {
   paneLocal: string
 }
 
+const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`
+
 const en: Strings = {
   context: 'Context',
   fiveHour: '5-hour limit',
@@ -85,7 +94,7 @@ const en: Strings = {
   tokensOf: (u, w) => `${u} of ${w} tokens`,
   untilSummary: t => `~${t} until summary`,
   noAutoCompact: 'auto-summary off',
-  left: s => `${s} left`,
+  left: s => `${s} to reset`,
   resets: w => `resets ${w}`,
   resetUnknown: 'reset time unknown',
   underPace: 'under pace',
@@ -93,8 +102,8 @@ const en: Strings = {
   aheadPace: 'ahead of pace',
   fullIn: s => `full in ~${s}`,
   limitReached: 'limit reached',
-  of5h: 'of 5h',
-  apiCost: u => `API ≈ ${u}`,
+  of5h: 'share of 5h',
+  apiCost: u => `≈ ${u} API`,
   noCost: 'no cost figure',
   lastReply: 'Last reply',
   ofFiveH: p => `${p} of 5h`,
@@ -113,17 +122,24 @@ const en: Strings = {
   cancel: 'Cancel',
   lighterModel: 'Use a lighter model',
   thisWeek: 'This week ▸',
-  toastContext: (p, l) => `Context is ${p}% full, about ${l} tokens before older parts of this conversation get summarized. A good moment to wrap up this task or compact.`,
-  toastContextSoon: (p, l) => `Context is ${p}% full: summarizing starts in about ${l} tokens and some detail from earlier may be lost.`,
-  toastContextFull: p => `Context is ${p}% full. Start a new session or compact soon to keep working.`,
-  toastLimit: (n, p, at) => `You've used ${p}% of ${n}. It resets at ${at}.`,
-  toastForecast: (n, s) => `At this pace ${n} runs out in about ${s}, before it resets.`,
-  toastReached: (n, at) => `You've reached ${n}. It comes back at ${at}.`,
+  toastContext: (p, l) => `Context ${p}% full: ~${l} tokens until it gets summarized.`,
+  toastContextSoon: (p, l) => `Context ${p}% full: summary in ~${l} tokens. Wrap up or compact.`,
+  toastContextFull: p => `Context ${p}% full. Compact or start a new session soon.`,
+  toastLimit: (n, p, at) => `${cap(n)} is ${p}% used. Resets ${at}.`,
+  toastForecast: (n, s) => `At this pace ${n} runs out in ~${s}, before it resets.`,
+  toastReached: (n, at) => `${cap(n)} is used up. Back at ${at}.`,
   toastFresh: n => `Fresh start: ${n} has reset.`,
-  toastCache: (s, t) => `Your prompt cache goes cold in ${s}s. The next reply after that re-reads about ${t} tokens.`,
-  toastNotifySet: at => `I'll send a notification at ${at}.`,
+  toastCache: (s, t) => `Prompt cache goes cold in ${s}s (re-reading costs ~${t} tokens).`,
+  toastNotifySet: at => `You'll get a notification at ${at}.`,
+  toastNotifyOff: 'Reset notification canceled.',
+  toastLimitNoReset: (n, p) => `${cap(n)} is ${p}% used.`,
+  toastReachedNoReset: n => `${cap(n)} is used up.`,
+  high: (title, p) => `${title} is ${p} used`,
+  resetDone: at => `reset at ${at} · updates after your next message`,
+  took: s => `took ${s}`,
+  filled: cmd => `${cmd} is in the prompt box. Press Enter to run it.`,
   notifyTitle: 'Claude usage',
-  notifyBody: n => `${n[0]!.toUpperCase()}${n.slice(1)} has reset. You can pick up where you left off.`,
+  notifyBody: n => `${cap(n)} has reset. You can pick up where you left off.`,
   commandDescription: 'Show your Claude usage for the last 7 days',
   paneTitle: 'This week',
   paneWeekly: 'Weekly limit',

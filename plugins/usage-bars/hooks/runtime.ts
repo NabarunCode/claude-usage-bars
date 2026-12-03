@@ -9,7 +9,7 @@ import type { AlertState, LastReply, LimitReading, ReplyMark, ResetAlarm, Snapsh
 import { dayKey, fmtClock, fmtCountdown, fmtDayTime, fmtSpan, fmtTokens } from './lib/format'
 import { localeTag, pickLanguage, stringsFor } from './lib/i18n'
 import type { Strings } from './lib/i18n'
-import { addSample, contextInfo, forecastWith, othersSpend, recentRate, replyShare, rolledOver } from './lib/pace'
+import { addSample, contextInfo, forecastWith, othersSpend, recentRate, replyShare, rolledOver, sameWindow } from './lib/pace'
 import type { ContextInfo, Sample } from './lib/pace'
 import { mutate, read as readStore, trimDays } from './lib/store'
 
@@ -24,7 +24,6 @@ const warnedAt = atom({ plugin: 'usage-bars', key: 'warnedAt' } as const, 0)
 const lastReply = atom({ plugin: 'usage-bars', key: 'lastReply' } as const, null, { shape: SHAPE })
 const replies = atom({ plugin: 'usage-bars', key: 'replies' } as const, [], { shape: SHAPE })
 const growth = atom({ plugin: 'usage-bars', key: 'growth' } as const, [], { shape: SHAPE })
-const alerts = atom({ plugin: 'usage-bars', key: 'alerts' } as const, {}, { shape: SHAPE })
 const alarm = atom({ plugin: 'usage-bars', key: 'alarm' } as const, null, { shape: SHAPE })
 const tick = atom({ plugin: 'usage-bars', key: 'tick' } as const, 0)
 const expandWhileWorking = atom({ plugin: 'usage-bars', key: 'expandWhileWorking' } as const, false)
@@ -113,7 +112,6 @@ async function fireAlarm($: EngineInterface, a: ResetAlarm, viaClient: boolean) 
   if (!current || current.at !== a.at) return
   await update($, alarm, () => null)
   if (!viaClient) await $.ui.notify(R.t.notifyBody(nameOf(a.kind)), { title: R.t.notifyTitle, key: 'reset' }).catch(() => undefined)
-  $.ui.toast(R.t.toastFresh(nameOf(a.kind)))
   await playChime($)
 }
 
@@ -134,7 +132,7 @@ export async function armAlarm($: EngineInterface, kind: string, at: number) {
   const a = { kind, at }
   await update($, alarm, () => a)
   await scheduleAlarm($, a)
-  $.ui.toast(R.t.toastNotifySet(clockAt(at)))
+  toast($, R.t.toastNotifySet(clockAt(at)))
 }
 
 export async function cancelAlarm($: EngineInterface) {
@@ -142,14 +140,23 @@ export async function cancelAlarm($: EngineInterface) {
   R.alarmTimer = undefined
   await update($, alarm, () => null)
   await $.ui.cancelNotify('reset').catch(() => undefined)
+  toast($, R.t.toastNotifyOff)
 }
 
 export async function openPane($: EngineInterface) {
   await $.ui.open({ id: PANE_ID, title: R.t.paneTitle })
 }
 
+/** Puts a command in the prompt box and says so, since nothing runs until Enter. */
 export async function fillPrompt($: EngineInterface, text: string) {
-  await $.prompt.fill({ text }).catch(() => undefined)
+  const ok = await $.prompt.fill({ text }).then(() => true, () => false)
+  if (ok) toast($, R.t.filled(text))
+}
+
+/** Runs /compact straight away; where a plugin may not, fills it in instead. */
+export async function compactNow($: EngineInterface) {
+  const ran = await $.command.run({ command: 'compact' }).then(() => true, () => false)
+  if (!ran) await fillPrompt($, '/compact')
 }
 
 export async function toggleExpanded($: EngineInterface, to: boolean) {
@@ -171,49 +178,68 @@ async function warnContext($: EngineInterface, info: ContextInfo) {
   if (due === undefined) return
   await update($, warnedAt, () => due)
   const p = Math.round(info.percent)
-  if (!hasPoint) $.ui.toast(t.toastContextFull(p))
-  else if (due === levels[0]) $.ui.toast(t.toastContext(p, fmtTokens(info.toCompact ?? 0)))
-  else $.ui.toast(t.toastContextSoon(p, fmtTokens(info.toCompact ?? 0)))
+  if (!hasPoint) toast($, t.toastContextFull(p))
+  else if (due === levels[0]) toast($, t.toastContext(p, fmtTokens(info.toCompact ?? 0)))
+  else toast($, t.toastContextSoon(p, fmtTokens(info.toCompact ?? 0)))
 }
 
 // Toasts for the plan limits: at the alert level, at 95%, when used up, and
-// once a window when the forecast says it runs out before it resets.
+// once a window when the forecast says it runs out before it resets. What has
+// been said is kept in the shared store, so a second window, a restart or
+// tomorrow's session does not say it again.
 async function warnLimits($: EngineInterface, limits: LimitReading[], rates: Record<string, number>, now: number) {
   const { t } = R
-  const held = await read($, alerts)
-  const next: Record<string, AlertState> = { ...held }
   const toasts: string[] = []
-  for (const l of limits) {
-    if (l.kind !== 'five_hour' && l.kind !== 'seven_day' && l.kind !== 'spend_limit') continue
-    let a = next[l.kind] ?? { resetsAt: l.resetsAt, level: 0, forecast: false }
-    if (a.resetsAt === undefined || l.resetsAt === undefined || Math.abs(a.resetsAt - l.resetsAt) > 10 * 60_000) {
-      a = { resetsAt: l.resetsAt, level: 0, forecast: false }
-    }
-    const levels = [R.settings.alertAt, 95, 100].filter(v => v > 0)
-    const due = levels.filter(v => l.percentUsed >= v && v > a.level).pop()
-    if (due !== undefined) {
-      a = { ...a, level: due }
-      const at = l.resetsAt === undefined ? '?' : l.kind === 'seven_day' ? dayTimeAt(l.resetsAt) : clockAt(l.resetsAt)
-      toasts.push(due >= 100 ? t.toastReached(nameOf(l.kind), at) : t.toastLimit(nameOf(l.kind), Math.round(l.percentUsed), at))
-    }
-    if (!a.forecast && l.percentUsed >= 40 && l.percentUsed < 100 && l.kind !== 'spend_limit') {
-      const f = forecastWith(l.kind, l.percentUsed, l.resetsAt, now, rates[l.kind])
-      if (f.runsOut && f.msToFull !== undefined) {
-        a = { ...a, forecast: true }
-        if (due === undefined) toasts.push(t.toastForecast(nameOf(l.kind), fmtSpan(f.msToFull)))
+  await mutate($, 'alerts', {}, held => {
+    toasts.length = 0
+    const next: Record<string, AlertState> = { ...held }
+    for (const l of limits) {
+      if (l.kind !== 'five_hour' && l.kind !== 'seven_day' && l.kind !== 'spend_limit') continue
+      if (l.resetsAt !== undefined && l.resetsAt <= now) continue
+      let a = next[l.kind] ?? { resetsAt: l.resetsAt, level: 0, forecast: false }
+      if (!sameWindow(a.resetsAt, l.resetsAt)) a = { resetsAt: l.resetsAt, level: 0, forecast: false }
+      // Below the alert level again (a new spend period with no reset time): arm it again.
+      if (l.resetsAt === undefined && l.percentUsed < (R.settings.alertAt || 95) - 15) a = { ...a, level: 0 }
+      const levels = [R.settings.alertAt, 95, 100].filter(v => v > 0)
+      const due = levels.filter(v => l.percentUsed >= v && v > a.level).pop()
+      if (due !== undefined) {
+        a = { ...a, level: due }
+        const at = l.resetsAt === undefined ? undefined : l.kind === 'seven_day' ? dayTimeAt(l.resetsAt) : clockAt(l.resetsAt)
+        toasts.push(
+          due >= 100
+            ? at === undefined
+              ? t.toastReachedNoReset(nameOf(l.kind))
+              : t.toastReached(nameOf(l.kind), at)
+            : at === undefined
+              ? t.toastLimitNoReset(nameOf(l.kind), Math.round(l.percentUsed))
+              : t.toastLimit(nameOf(l.kind), Math.round(l.percentUsed), at),
+        )
       }
+      if (!a.forecast && l.percentUsed >= 40 && l.percentUsed < 100 && l.kind !== 'spend_limit') {
+        const f = forecastWith(l.kind, l.percentUsed, l.resetsAt, now, rates[l.kind])
+        if (f.runsOut && f.msToFull !== undefined) {
+          a = { ...a, forecast: true }
+          if (due === undefined) toasts.push(t.toastForecast(nameOf(l.kind), fmtSpan(f.msToFull)))
+        }
+      }
+      next[l.kind] = a
     }
-    next[l.kind] = a
-  }
-  if (JSON.stringify(next) !== JSON.stringify(held)) await update($, alerts, () => next)
-  for (const text of toasts) $.ui.toast(text)
+    return JSON.stringify(next) === JSON.stringify(held) ? undefined : next
+  })
+  // One toast, so a terminal (one line at a time) shows every alert.
+  if (toasts.length > 0) toast($, toasts.join(' '))
+}
+
+/** A toast long enough to read: 8 seconds, more for a long one. */
+function toast($: EngineInterface, text: string) {
+  $.ui.toast(text, { timeoutMs: Math.max(8000, text.length * 90) })
 }
 
 async function cacheToast($: EngineInterface, expiresAt: number) {
   const s = await read($, snap)
   if (R.working || !s?.cache?.isWarm || s.cache.expiresAt !== expiresAt) return
   const left = Math.max(1, Math.round((expiresAt - (await $.clock.now())) / 1000))
-  $.ui.toast(R.t.toastCache(left, fmtTokens(s.cache.recacheTokens ?? 0)))
+  toast($, R.t.toastCache(left, fmtTokens(s.cache.recacheTokens ?? 0)))
 }
 
 async function armCacheToast($: EngineInterface, cache: Snapshot['cache']) {
@@ -238,7 +264,7 @@ async function greet($: EngineInterface, kind: string, resetsAt: number, lastPer
     claimed = true
     return { ...g, [kind]: resetsAt }
   })
-  if (claimed) $.ui.toast(R.t.toastFresh(nameOf(kind)))
+  if (claimed) toast($, R.t.toastFresh(nameOf(kind)))
 }
 
 // The compact line for people who keep the card hidden.
@@ -264,6 +290,13 @@ export const statusText = (s: Snapshot, now: number) => {
 
 export async function refresh($: EngineInterface) {
   const now = await $.clock.now()
+  // A reload of the plugin stops its timers; only a new session starts them,
+  // so pick them up again here.
+  if (!R.ticker) R.ticker = $.clock.every(30_000, () => void bump($))
+  if (!R.alarmTimer) {
+    const a = await read($, alarm)
+    if (a && a.at > now) await scheduleAlarm($, a)
+  }
   const u = await $.session.usage()
 
   // Where auto-summary starts. A local estimate that sends nothing, taken at
@@ -302,7 +335,7 @@ export async function refresh($: EngineInterface) {
       if (ended) await greet($, l.kind, l.resetsAt, ended.lastPercent)
     }
     const added = addSample(R.samples, reading)
-    if (added[added.length - 1] === reading) {
+    if (added[added.length - 1]?.t === reading.t) {
       R.samples = added
       await mutate($, 'samples', [], s => addSample(s, reading))
     }

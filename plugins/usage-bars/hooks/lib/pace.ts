@@ -97,6 +97,8 @@ export const forecastWith = (
   recent: number | undefined,
 ): Forecast => {
   const pace = paceOf(kind, resetsAt, now)
+  // Past its reset the figure is old news until the next response brings a new one.
+  if (resetsAt !== undefined && resetsAt <= now) return { pace: undefined, runsOut: false }
   if (used >= 100) return { pace, runsOut: true, msToFull: 0, verdict: { key: 'reached', tone: 'error' } }
   const rate = recent ?? windowRate(kind, used, pace)
   const basis = recent !== undefined ? 'recent' : rate !== undefined ? 'window' : undefined
@@ -147,6 +149,8 @@ export type Runway =
   | { type: 'reached'; kind: string; resetsAt?: number }
   | { type: 'limit'; kind: string; ms: number; resetsAt?: number }
   | { type: 'context'; replies: number }
+  /** Nearly used up, though no forecast says when (a spend limit, an idle spell). */
+  | { type: 'high'; kind: string; percent: number }
   | { type: 'plenty' }
   | { type: 'none' }
 
@@ -154,11 +158,13 @@ export type Runway =
  * The one line on top: which limit, if any, stops the work first and when.
  * `avgGrowth` is the context the last few replies added each, in tokens.
  */
-export const runwayOf = (limits: readonly LimitView[], ctx: ContextInfo, avgGrowth: number | undefined): Runway => {
+export const runwayOf = (limits: readonly LimitView[], ctx: ContextInfo, avgGrowth: number | undefined, alertAt = 80): Runway => {
   const reached = limits.filter(l => l.percentUsed >= 100)
   if (reached.length > 0) {
-    // When several are used up, work comes back only when the last of them resets.
-    const last = reached.reduce((a, b) => ((b.resetsAt ?? 0) > (a.resetsAt ?? 0) ? b : a))
+    // When several are used up, work comes back only when the last of them
+    // resets; one with no known reset time counts as the last.
+    const end = (l: LimitView) => l.resetsAt ?? Infinity
+    const last = reached.reduce((a, b) => (end(b) > end(a) ? b : a))
     return { type: 'reached', kind: last.kind, resetsAt: last.resetsAt }
   }
   const out = limits
@@ -169,6 +175,11 @@ export const runwayOf = (limits: readonly LimitView[], ctx: ContextInfo, avgGrow
     const replies = Math.max(1, Math.floor(ctx.toCompact / avgGrowth))
     if (replies <= 5) return { type: 'context', replies }
   }
+  // "Plenty" only when every limit is under the alert level and on or under pace.
+  const high = limits
+    .filter(l => l.percentUsed >= Math.min(alertAt > 0 ? alertAt : 90, 90) || l.forecast.verdict?.key === 'ahead')
+    .sort((a, b) => b.percentUsed - a.percentUsed)[0]
+  if (high) return { type: 'high', kind: high.kind, percent: high.percentUsed }
   return limits.length > 0 ? { type: 'plenty' } : { type: 'none' }
 }
 
@@ -186,8 +197,11 @@ export const replyShare = (args: {
   othersUsd: number
 }) => {
   const { start, end, startReset, endReset, ownUsd, othersUsd } = args
-  if (end === undefined) return undefined
-  const delta = start !== undefined && sameWindow(startReset, endReset) ? Math.max(0, end - start) : Math.max(0, end)
+  // With no reading at the start (a session's first response brings the
+  // first one) there is nothing to subtract: claim nothing rather than the
+  // whole account's figure.
+  if (end === undefined || start === undefined) return undefined
+  const delta = sameWindow(startReset, endReset) ? Math.max(0, end - start) : Math.max(0, end)
   if (ownUsd === undefined || othersUsd <= 0) return delta
   const all = ownUsd + othersUsd
   return all > 0 ? (delta * ownUsd) / all : delta
@@ -205,8 +219,15 @@ export const othersSpend = (log: readonly Spend[], sid: string, start: number, e
   }, 0)
 
 /** Adds a reading to the history: at most one every two minutes unless something moved. */
-export const addSample = (samples: readonly Sample[], s: Sample): Sample[] => {
+export const addSample = (samples: readonly Sample[], reading: Sample): Sample[] => {
   const last = samples[samples.length - 1]
+  // Usage never falls within a window. A lower figure is an idle session
+  // repeating its last response's reading: keep the higher one.
+  const s: Sample = { ...reading }
+  if (last) {
+    if (s.f !== undefined && last.f !== undefined && sameWindow(s.fr, last.fr)) s.f = Math.max(s.f, last.f)
+    if (s.w !== undefined && last.w !== undefined && sameWindow(s.wr, last.wr)) s.w = Math.max(s.w, last.w)
+  }
   const keep = samples.filter(x => x.t > s.t - 8 * DAY)
   if (
     last &&

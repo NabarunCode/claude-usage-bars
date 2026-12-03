@@ -19,13 +19,15 @@ export const register: Register = (on, options) => {
   })
 
   on('prompt.submit', async ($, e, next) => {
-    await onSubmit($)
+    // A slash command (/clear, /usage-bars) starts no reply to measure.
+    if (!e.command) await onSubmit($)
     return next(e)
   })
 
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
-    await onTurnComplete($)
+    // A helper agent finishing is not the end of the reply.
+    if (!e.agentId) await onTurnComplete($)
     return result
   })
 

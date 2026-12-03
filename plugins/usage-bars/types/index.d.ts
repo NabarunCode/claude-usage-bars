@@ -51,7 +51,6 @@ declare module 'claude-code' {
       replies: Shaped<ReplyMark[]>
       /** Tokens each recent reply added to the context. */
       growth: Shaped<number[]>
-      alerts: Shaped<Record<string, AlertState>>
       alarm: Shaped<ResetAlarm | null>
       /** Moves every 30 seconds so countdowns redraw. */
       tick: number
