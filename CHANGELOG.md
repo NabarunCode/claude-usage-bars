@@ -6,7 +6,7 @@
 
 - A headline that says how much work is left before the first limit runs out at your recent pace, or that there's plenty of room.
 - Buttons that appear only when they help: **Compact now** (compacts at once and shows the tokens freed), **Notify me at reset** (a notification, and an optional chime, when the limit resets), and **Use a lighter model** when the weekly limit runs hot on a large model.
-- **This week** pane (button on the card, or `/usage-bars`): weekly-limit points per day, the hours you work, 7-day cost at API rates and your costliest sessions, kept on your computer only.
+- **This week** pane (button on the card, or `/usage-bars`): the share of the weekly limit used each day, the hours you work, 7-day cost at API rates and your costliest sessions, kept on your computer only.
 - Prompt-cache countdown in the footer, and a heads-up 30 seconds before a large cache goes cold while you're idle.
 - A sparkline of recent replies, and a "fresh start" toast when a busy limit resets.
 - Spend-limit bar for accounts that have one.
@@ -36,9 +36,18 @@ A review board (QA, UI/UX, visual, usability, accessibility) and a run in a real
 
 **Look**
 
-- Bars ease to their new value, follow the light or dark theme, and states carry a shape (▲ ■) as well as a colour.
+- Bars ease to their new value, use colors that read on a light or dark card whatever the system setting, and states carry a shape (▲ ■) as well as a colour.
 - The card stacks into two columns in a narrow window or beside an open pane.
 - In the terminal, the bars show the pace tick and the summary point too.
+- A reset time shortens (`↻ 2h 27m`, `↻ Sat`) rather than being cut off in a narrow column.
+- The week pane explains the bar marks and shows each day as a % of the weekly limit.
+
+**Keyboard and settings**
+
+- Every button has a key (`w` This week, `c` Compact now, `n` Notify, `x` cancel, `m` lighter model, `d` details), after `ctrl+x` `tab`.
+- The week pane takes the keyboard when opened with `/usage-bars`; `Esc` closes it.
+- **Show details** lasts for one reply; the next one starts folded again.
+- New **Limit alerts** setting turns all limit toasts off while the card keeps showing everything.
 
 
 ## 0.1.1 (2026-12-02)

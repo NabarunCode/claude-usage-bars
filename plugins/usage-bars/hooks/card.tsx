@@ -82,7 +82,7 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
   const working = e.props.isWorking
   const expanded = await read($, expandWhileWorking)
   const toggle = (label: string, to: boolean) => (
-    <Button key="toggle" plain dimColor label={label} onPress={() => toggleExpanded($, to)} />
+    <Button key="toggle" plain dimColor hotkey="d" label={label} onPress={() => toggleExpanded($, to)} />
   )
 
   // One line: while Claude is replying, or for people who chose it.
@@ -244,6 +244,16 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
       continue
     }
     const pace = l.kind === 'spend_limit' ? undefined : l.forecast.pace
+    // A warning and a long reset do not both fit a narrow column: the reset
+    // then takes its short form ("↻ 2h 27m") rather than being cut.
+    const note = verdictText(c, l.forecast)
+    const full = c.resetCaption(l.resetsAt, now, weekly)
+    const fits = (note ? note.text.length + 5 : 0) + full.length <= colWidth
+    const short = c.resetShort(l.resetsAt, now, weekly)
+    // Tighter still, a reset days away keeps just its day ("↻ Sat").
+    const room = colWidth - (note ? note.text.length + 5 : 0)
+    const resetText =
+      fits ? full : short.length <= room || l.resetsAt === undefined || l.resetsAt - now < 24 * 3600_000 ? short : t.resetShort(fmtWeekday(dayKey(l.resetsAt), c.locale))
     // The bar takes the forecast's colour too, so it never looks fine while the text says it runs out.
     const v = l.forecast.verdict
     const level: Level =
@@ -254,8 +264,8 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
         c.titleOf(l.kind),
         pct(l.percentUsed),
         bar(l.kind, l.percentUsed, c.titleOf(l.kind), { pace, level }),
-        c.resetCaption(l.resetsAt, now, weekly),
-        verdictText(c, l.forecast),
+        resetText,
+        note,
       ),
     )
   }
@@ -337,13 +347,13 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
       {spark}
     </Box>
   )
-  const footerRight = [cacheNode, <Button key="week" plain dimColor label={t.thisWeek} onPress={() => openPane($)} />]
+  const footerRight = [cacheNode, <Button key="week" plain dimColor hotkey="w" label={t.thisWeek} onPress={() => openPane($)} />]
   if (working) footerRight.push(toggle(t.collapse, false))
 
   // One-click actions, only when they help right now.
   const chips: RenderChildren[] = []
   if (info.compactAt !== undefined && info.fill >= 75 && !working) {
-    chips.push(<Button key="compact" variant="primary" label={t.compactNow} onPress={() => compactNow($)} />)
+    chips.push(<Button key="compact" variant="primary" hotkey="c" label={t.compactNow} onPress={() => compactNow($)} />)
   }
   const al = await read($, alarm)
   if (al && al.at > now) {
@@ -352,7 +362,7 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
         {`● ${t.notifySet(c.clockAt(al.at))}`}
       </Text>,
     )
-    chips.push(<Button key="alarm" plain dimColor label={t.cancel} onPress={() => cancelAlarm($)} />)
+    chips.push(<Button key="alarm" plain dimColor hotkey="x" label={t.cancel} onPress={() => cancelAlarm($)} />)
   } else {
     // A limit used up, about to run out at this pace, or nearly full.
     const target =
@@ -361,12 +371,12 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
         : [five, week].filter((l): l is LimitView => !!l && l.percentUsed >= 90).sort((a, b) => b.percentUsed - a.percentUsed)[0]
     if (target?.resetsAt !== undefined && target.resetsAt > now) {
       const at = target.resetsAt
-      chips.push(<Button key="notify" label={t.notifyAtReset} onPress={() => armAlarm($, target.kind, at)} />)
+      chips.push(<Button key="notify" hotkey="n" label={t.notifyAtReset} onPress={() => armAlarm($, target.kind, at)} />)
     }
   }
   const weekHot = week && (week.forecast.verdict?.key === 'ahead' || week.forecast.verdict?.key === 'full')
   if (weekHot && s.model && /opus|fable/i.test(s.model)) {
-    chips.push(<Button key="model" label={t.lighterModel} onPress={() => fillPrompt($, '/model sonnet')} />)
+    chips.push(<Button key="model" hotkey="m" label={t.lighterModel} onPress={() => fillPrompt($, '/model sonnet')} />)
   }
 
   return (
@@ -503,7 +513,7 @@ export async function drawPane($: EngineInterface, e: RenderInput<'Pane'>, c: Ct
       )
     } else if (Svg) {
       const w = weekSvg(dayRows, width)
-      parts.push(<Svg key="days" source={w.source} alt={dayRows.map(d => `${d.label} ${Math.round(d.value)}`).join(', ')} width={w.width} height={w.height} />)
+      parts.push(<Svg key="days" source={w.source} alt={dayRows.map(d => `${d.label} ${pct(d.value)}`).join(', ')} width={w.width} height={w.height} />)
     } else {
       const max = Math.max(...dayRows.map(d => d.value), 1)
       const room = Math.max(8, Math.min(30, (e.props.bodyColumns ?? 40) - 14))
@@ -513,7 +523,7 @@ export async function drawPane($: EngineInterface, e: RenderInput<'Pane'>, c: Ct
             <Text key={d.label} tabular>
               <Text dimColor>{`${d.label.padEnd(4).slice(0, 4)} `}</Text>
               <Text color={d.isToday ? 'warning' : 'success'}>{'█'.repeat(Math.round((room * d.value) / max))}</Text>
-              <Text dimColor>{` ${Math.round(d.value)} ${t.panePoints}`}</Text>
+              <Text dimColor>{` ${pct(d.value)}`}</Text>
             </Text>
           ))}
         </Box>,
@@ -555,6 +565,11 @@ export async function drawPane($: EngineInterface, e: RenderInput<'Pane'>, c: Ct
       )
     }
   }
+  parts.push(
+    <Text key="legend" dimColor size="caption">
+      {t.paneLegend}
+    </Text>,
+  )
   parts.push(
     <Text key="local" dimColor size="caption">
       {t.paneLocal}

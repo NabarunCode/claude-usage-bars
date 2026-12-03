@@ -125,6 +125,45 @@ test('limit alerts already shown are not repeated by the next session', async ($
   expect(toasts.filter(t => /85% used/.test(t)).length).toBe(1)
 })
 
+test('limit alerts switched off show no toasts, and the card still warns', { options: { limitAlerts: false } }, async ($, on) => {
+  const toasts: string[] = []
+  engine(on, { tokens: 20_000, rl: [{ kind: 'five_hour', percentUsed: 96, resetsAt: new Date(NOW + 2 * HOUR).toISOString() }] }, toasts)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.turn.complete(done('t1'))
+  expect(toasts.filter(t => /5-hour/i.test(t))).toEqual([])
+  const ui = await $.ui.mount(CARD)
+  expect(await drawn(ui)).toContain('96%')
+  await ui.unmount()
+})
+
+test('a narrow column keeps the reset time in its short form instead of cutting it', async ($, on) => {
+  engine(on, { tokens: 20_000, rl: [{ kind: 'five_hour', percentUsed: 60, resetsAt: new Date(NOW + 2 * HOUR + 27 * 60_000).toISOString() }, { kind: 'seven_day', percentUsed: 30, resetsAt: new Date(NOW + 3 * 24 * HOUR).toISOString() }] })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const wide = await $.ui.mount({ ...CARD, props: { ...CARD.props, bodyColumns: 200 } })
+  expect(await drawn(wide)).toContain('2h 27m to reset')
+  await wide.unmount()
+  const narrow = await $.ui.mount({ ...CARD, props: { ...CARD.props, bodyColumns: 100 } })
+  const d = await drawn(narrow)
+  expect(d).toContain('↻ 2h 27m')
+  expect(d).not.toContain('to reset')
+  await narrow.unmount()
+})
+
+test('"Show details" folds back once the reply ends', async ($, on) => {
+  engine(on, { tokens: 20_000, rl: [{ kind: 'five_hour', percentUsed: 30, resetsAt: new Date(NOW + 2 * HOUR).toISOString() }] })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const working = { ...CARD, props: { ...CARD.props, isWorking: true } }
+  let ui = await $.ui.mount(working)
+  await ui.press({ key: 'toggle' })
+  expect(await drawn(ui)).toContain('until summary')
+  await ui.unmount()
+  await $.prompt.submit(submit)
+  await $.turn.complete(done('t1'))
+  ui = await $.ui.mount(working)
+  expect(await drawn(ui)).not.toContain('until summary')
+  await ui.unmount()
+})
+
 test('the arithmetic behind those cases', async () => {
   // No reading at the start: no share.
   expect(replyShare({ start: undefined, end: 62, startReset: undefined, endReset: NOW, ownUsd: 0.1, othersUsd: 0 })).toBeUndefined()

@@ -34,6 +34,7 @@ export type Settings = {
   clock: 'auto' | '12h' | '24h'
   language: string
   alertAt: number
+  limitAlerts: boolean
   showCost: boolean
   cacheWarning: boolean
   sound: boolean
@@ -44,6 +45,7 @@ export const settingsFrom = (o: Readonly<Record<string, unknown>>): Settings => 
   clock: o.clock === '12h' || o.clock === '24h' ? o.clock : 'auto',
   language: typeof o.language === 'string' ? o.language : 'auto',
   alertAt: typeof o.alertAt === 'number' && o.alertAt >= 0 && o.alertAt <= 100 ? o.alertAt : 80,
+  limitAlerts: o.limitAlerts !== false,
   showCost: o.showCost !== false,
   cacheWarning: o.cacheWarning !== false,
   sound: o.sound === true,
@@ -62,6 +64,8 @@ export type Ctx = {
   dayTimeAt: (at: number) => string
   /** "2h 5m left" or "resets Sun 9 PM" for a limit's caption. */
   resetCaption: (resetsAt: number | undefined, now: number, weekly: boolean) => string
+  /** The same reset in the fewest characters, "↻ 2h 5m" or "↻ Sun 9 PM", for a narrow column. */
+  resetShort: (resetsAt: number | undefined, now: number, weekly: boolean) => string
 }
 
 const R = {
@@ -101,7 +105,13 @@ const resetCaption = (resetsAt: number | undefined, now: number, weekly: boolean
   return R.t.resets(dayTimeAt(resetsAt))
 }
 
-export const ctx = (): Ctx => ({ settings: R.settings, t: R.t, locale: R.locale, nameOf, titleOf, clockAt, dayTimeAt, resetCaption })
+const resetShort = (resetsAt: number | undefined, now: number, weekly: boolean) => {
+  if (resetsAt === undefined || !Number.isFinite(resetsAt)) return R.t.resetUnknown
+  const left = resetsAt - now
+  return R.t.resetShort(!weekly || left < 24 * 3600_000 ? fmtSpan(Math.max(0, left)) : dayTimeAt(resetsAt))
+}
+
+export const ctx = (): Ctx => ({ settings: R.settings, t: R.t, locale: R.locale, nameOf, titleOf, clockAt, dayTimeAt, resetCaption, resetShort })
 
 async function playChime($: EngineInterface) {
   if (R.settings.sound) await $.audio.play({ asset: 'sounds/chime.wav' }, { gain: 0.6 }).catch(() => undefined)
@@ -144,7 +154,7 @@ export async function cancelAlarm($: EngineInterface) {
 }
 
 export async function openPane($: EngineInterface) {
-  await $.ui.open({ id: PANE_ID, title: R.t.paneTitle })
+  await $.ui.open({ id: PANE_ID, title: R.t.paneTitle, focus: true, closeOnEscape: true })
 }
 
 /** Puts a command in the prompt box and says so, since nothing runs until Enter. */
@@ -230,8 +240,9 @@ async function warnLimits($: EngineInterface, limits: LimitReading[], rates: Rec
     }
     return JSON.stringify(next) === JSON.stringify(held) ? undefined : next
   })
-  // One toast, so a terminal (one line at a time) shows every alert.
-  if (toasts.length > 0) toast($, toasts.join(' '))
+  // One toast, so a terminal (one line at a time) shows every alert. Still
+  // recorded with alerts off, so turning them on does not replay old ones.
+  if (toasts.length > 0 && R.settings.limitAlerts) toast($, toasts.join(' '))
 }
 
 /** A toast long enough to read: 8 seconds, more for a long one. */
@@ -426,6 +437,8 @@ export async function onSubmit($: EngineInterface) {
 
 export async function onTurnComplete($: EngineInterface) {
   R.working = false
+  // "Show details" is for this reply: the next one starts on the one line again.
+  await update($, expandWhileWorking, () => false)
   await refresh($)
   if (!R.replyStart) return
   const start = R.replyStart

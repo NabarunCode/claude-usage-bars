@@ -61,7 +61,7 @@ function engine(on: On, u: Usage, extra: { toasts?: string[]; filled?: string[];
     return { isFilled: true, text: e.text, cursor: e.text.length }
   })
   on('ui.open', (_, e) => {
-    extra.opened?.push(e.id)
+    extra.opened?.push(e.focus && e.closeOnEscape ? `${e.id} (focus, Esc)` : e.id)
     return { value: { isPlaced: true } }
   })
   return clock
@@ -170,7 +170,8 @@ test('the week button opens the pane, which draws on both surfaces', async ($, o
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   const card = await $.ui.mount({ ...CARD, surface: 'desktop' })
   await card.press({ key: 'week' })
-  expect(opened).toEqual(['usage-week'])
+  expect(opened).toEqual(['usage-week (focus, Esc)'])
+  expect(await card.find({ type: 'Button', key: 'week' })).toMatchObject({ props: { hotkey: 'w' } })
   await card.unmount()
   for (const surface of ['terminal', 'desktop'] as const) {
     const pane = await $.ui.mount({
@@ -181,6 +182,7 @@ test('the week button opens the pane, which draws on both surfaces', async ($, o
       props: { title: 'This week', isFocused: false, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: 30 }, view: {} },
     })
     expect(await texts(pane, /this computer/i)).toBeDefined()
+    expect(await texts(pane, /how much of the window has passed/)).toBeDefined()
     await pane.unmount()
   }
 })
