@@ -7,14 +7,14 @@
 
 <p align="center">
   <a href="https://code.claude.com/docs/en/plugins"><img alt="Claude Code plugin" src="docs/badges/claude-code.svg"></a>
-  <a href="https://github.com/NabarunCode/claude-usage-bars/releases/latest"><img alt="Version 0.2.1" src="docs/badges/version.svg"></a>
+  <a href="https://github.com/NabarunCode/claude-usage-bars/releases/latest"><img alt="Version 0.2.2" src="docs/badges/version.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="docs/badges/license.svg"></a>
   <a href="https://github.com/NabarunCode/claude-usage-bars/actions/workflows/check.yml"><img alt="Checks" src="https://github.com/NabarunCode/claude-usage-bars/actions/workflows/check.yml/badge.svg"></a>
 </p>
 
 <p align="center"><b>How much work you have left before a Claude Code limit stops you, with your context, 5-hour and weekly limits live above the prompt box.</b></p>
 
-<p align="center"><a href="#quick-start"><b>Install in one line</b></a> · <a href="#whats-new-in-02">What's new</a> · <a href="#what-it-shows">What it shows</a> · <a href="#settings">Settings</a> · <a href="#faq">FAQ</a></p>
+<p align="center"><a href="#quick-start"><b>Install</b></a> · <a href="#whats-new-in-02">What's new</a> · <a href="#what-it-shows">What it shows</a> · <a href="#settings">Settings</a> · <a href="#faq">FAQ</a></p>
 
 <p align="center">
   <picture>
@@ -24,10 +24,10 @@
 </p>
 
 > [!IMPORTANT]
-> **For Claude Code only:** the terminal, the desktop app's **Code** tab, and claude.ai/code.
+> **For Claude Code only:** the terminal, the desktop app's **Code** tab and the VS Code extension. In cloud sessions (claude.ai/code) the card may not show; see [Where it works](#where-it-works).
 > **Not for the regular Claude chat** at claude.ai or in the Claude apps.
 
-<p align="center">No network calls, no sign-in, no telemetry. Everything it keeps stays on your computer.</p>
+<p align="center">The plugin makes no network calls, needs no sign-in and sends no telemetry. Its small history stays where Claude Code runs.</p>
 
 ## Why you'll want it
 
@@ -37,13 +37,15 @@ usage-bars keeps all of them in view and tells you **whether you're using them u
 
 ### One line that answers "how long can I keep going?"
 
-The top of the card names whatever stops your work first, at your recent pace: **"About 42m of work left · at this pace the 5-hour limit runs out first · resets 11:38 AM"**. When nothing is close, it says so and gets out of the way.
+The top of the card names the tracked limit that stops your work first, at your recent pace: **"About 42m of work left · at this pace the 5-hour limit runs out first · resets 11:38 AM"**. When the conversation is a reply or two from being summarized, that comes first and the limit stays beside it: **"About 1 reply until this conversation is summarized · 5-hour limit: about 1h 40m at this pace"**. When nothing is close, it says so and gets out of the way; until there are enough readings to forecast, it says that instead of promising room.
+
+It tracks the limits Claude Code reports to plugins: the 5-hour, weekly and spend limits. Model-specific caps aren't reported yet ([anthropics/claude-code#102989](https://github.com/anthropics/claude-code/issues/102989)), so one of those can still stop you without a warning here.
 
 Forecasts use your **recent** rate (the last 45 minutes for the 5-hour limit, the last day for the weekly one), not the average since the window opened, so a burst of heavy work shows up right away. The readings are shared by every Claude Code session on your computer, so two sessions at once don't fool it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-dark.png">
-  <img src="docs/images/card-ahead-of-pace.png" alt="The card. Headline: About 42m of work left, at this pace the 5-hour limit runs out first. Context 79% with a red tick where summary starts and '~9k until summary' in red with a square. 5-hour limit 81%, amber, 'full in ~42m'. Weekly 72%, amber, 'full in ~1d 13h'. Session 34%, its share of the 5-hour limit. Buttons: Compact now, Notify me at reset, Use a lighter model. Footer: last reply used 4% of the 5-hour limit, about $0.94, took 2m 11s, a sparkline of recent replies, prompt cache warm for 1m, and This week" width="100%">
+  <img src="docs/images/card-ahead-of-pace.png" alt="The card. Headline: About 42m of work left, at this pace the 5-hour limit runs out first. Context 79% with a red tick where summary starts and '~9k until summary' in red with a square. 5-hour limit 81%, amber, 'full in ~42m'. Weekly 72%, amber, 'full in ~1d 13h'. Session ≈34%, its estimated share of the 5-hour limit. Buttons: Compact now, Notify me at reset, Use a lighter model. Footer: last reply used 4% of the 5-hour limit, about $0.94, took 2m 11s, a sparkline of recent replies, prompt cache warm for 1m, and This week" width="100%">
 </picture>
 
 ### Buttons that show up only when they help
@@ -97,7 +99,7 @@ The week pane takes the keyboard when you open it with `/usage-bars`, and `Esc` 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-narrow-dark.png">
-  <img src="docs/images/card-narrow.png" alt="The card in a narrow window, stacked into two columns: Plenty of room, at this pace no limit runs out before it resets. Context 42%, 5-hour limit 38%, Weekly limit 31%, Session 9%" width="60%">
+  <img src="docs/images/card-narrow.png" alt="The card in a narrow window, stacked into two columns: Plenty of room: at this pace no limit runs out before it resets. Context 42%, 5-hour limit 38%, Weekly limit 31%, Session ≈9%" width="60%">
 </picture>
 
 <img src="docs/images/terminal.png" alt="The card in a dark terminal, bars drawn as lines of heavy box characters with the pace and summary ticks" width="100%">
@@ -106,25 +108,9 @@ The week pane takes the keyboard when you open it with `/usage-bars`, and `Esc` 
 
 ## Quick start
 
-**You need:** Claude Code on Windows, macOS or Linux, and git. The installer adds Claude Code itself if it's missing. The 5-hour and weekly bars need a Claude Pro or Max plan; with an API key you get context, session and cost.
+**You need:** Claude Code on Windows, macOS or Linux, and git. The 5-hour and weekly bars need a Claude Pro or Max plan; with an API key you get context, session and cost.
 
-**Windows:** open **PowerShell** (press the Windows key, type `PowerShell`, press Enter), paste this line and press Enter:
-
-```powershell
-irm https://raw.githubusercontent.com/NabarunCode/claude-usage-bars/main/install.ps1 | iex
-```
-
-**macOS / Linux:** open a terminal, paste this line and press Enter:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/NabarunCode/claude-usage-bars/main/install.sh | bash
-```
-
-The script checks for Claude Code (installing it if missing) and git, then runs the two commands below. Read it first if you like: [install.ps1](install.ps1), [install.sh](install.sh).
-
-When it prints `OK: usage-bars … is installed`, **close and reopen Claude Code** (or start a new session). The card appears above the prompt box. The 5-hour and weekly bars join after your first reply, the forecast sharpens over your first few replies, and This week fills in over a day or two.
-
-Prefer to do it by hand? Two commands:
+**Already have Claude Code?** Run these two commands:
 
 ```
 claude plugin marketplace add NabarunCode/claude-usage-bars
@@ -133,16 +119,49 @@ claude plugin install usage-bars@claude-usage-bars --scope user
 
 `--scope user` makes the card show in every session on your computer, not just in one folder.
 
+**New to Claude Code, or rather paste one line?** The installer checks for Claude Code (installing it if missing) and git, then runs the same two commands. Read it first if you like: [install.ps1](install.ps1), [install.sh](install.sh).
+
+- **Windows:** open **PowerShell** (press the Windows key, type `PowerShell`, press Enter), paste this line and press Enter:
+
+  ```powershell
+  irm https://raw.githubusercontent.com/NabarunCode/claude-usage-bars/main/install.ps1 | iex
+  ```
+
+- **macOS / Linux:** open a terminal, paste this line and press Enter:
+
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/NabarunCode/claude-usage-bars/main/install.sh | bash
+  ```
+
+Then **close and reopen Claude Code** (or start a new session). The card appears above the prompt box. The 5-hour and weekly bars join after your first reply, the forecast sharpens over your first few replies, and This week fills in over a day or two.
+
 ## What it shows
 
-- **Headline:** the work left before the first limit runs out at your recent pace, or that there's plenty of room.
+- **Headline:** the work left before the first tracked limit runs out at your recent pace (with the summary first when it's a reply or two away), that there's plenty of room, or that there aren't enough readings yet to say.
 - **Context:** how full the context window is, with a tick where auto-summary starts and the tokens left before it.
 - **5-hour limit** and **Weekly limit:** how much is used, when it resets, a tick for how far through the window the clock is, and a verdict: under pace, on pace, ahead of pace, or **full in ~X** when it runs out before it resets.
 - **Spend limit:** shown when your account has one.
-- **Session:** how long this session has run, its own share of the 5-hour limit, and an estimated cost at API rates (marked `?` when a model's price is unknown).
+- **Session:** how long this session has run, an estimate (`≈`) of its own share of the 5-hour limit, and an estimated cost at API rates (marked `?` when a model's price is unknown). See [How exact is the Session figure?](#faq)
 - **The marks on a bar:** `┃` shows how much of the window has passed (a bar ahead of it is using the limit faster than time goes by), and `┊` on the context bar marks where auto-summary starts. The week pane says the same at the bottom.
 - **Footer:** what the last reply used, a sparkline of recent replies, and the prompt-cache countdown.
 
+
+## Where it works
+
+What has been checked by hand, and what Claude Code's docs say about the rest. Every change also has to pass the plugin's automated tests and Anthropic's plugin validator, on Linux.
+
+| Where you run Claude Code | The card |
+|---|---|
+| Terminal on Linux | Shows. Checked by hand in a real session for 0.2.0 and 0.2.2 |
+| Terminal on Windows | Shows. The installer was checked by hand; the card not yet |
+| Terminal on macOS | Shows. Not checked by hand yet |
+| Desktop app, **Code** tab (local) | Shows. Not checked by hand yet |
+| VS Code extension | Shows from extension 2.1.299. Not checked by hand yet |
+| Cloud session (claude.ai/code, mobile app) | [Not in every session](https://code.claude.com/docs/en/plugins/mods/overview#where-mods-run). Not checked by hand yet |
+| Remote Control from claude.ai or the mobile app | Shows in the terminal on your computer, not in the app |
+| Desktop over WSL or SSH, `claude -p`, Agent SDK | Doesn't show |
+
+Tried it somewhere not checked yet? [Tell us how it went](https://github.com/NabarunCode/claude-usage-bars/issues).
 
 ## Settings
 
@@ -221,7 +240,9 @@ Or, from inside the app: click **+** next to the prompt box, choose **Plugins**,
 
 <br>
 
-A cloud session starts in a fresh container, so plugins installed on your own computer don't carry over. To have the card in every new cloud session, add the plugin to your claude.ai account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins): choose **Add marketplace**, enter `NabarunCode/claude-usage-bars`, then add **usage-bars** and start a new session.
+A cloud session starts in a fresh container, so plugins installed on your own computer don't carry over. To load the plugin in new cloud sessions, add it to your claude.ai account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins): choose **Add marketplace**, enter `NabarunCode/claude-usage-bars`, then add **usage-bars** and start a new session.
+
+Anthropic's docs say a plugin's hooks run in a cloud session but what it draws [doesn't show in every session](https://code.claude.com/docs/en/plugins/mods/overview#where-mods-run), so the card may not appear there. For a card you can count on, use the terminal or the desktop app.
 
 </details>
 
@@ -278,7 +299,10 @@ Those bars appear only when Claude Code reports plan limits, which come with Cla
 No. It never sends anything to Claude. It reads figures Claude Code already has.
 
 **Does it send my data anywhere?**<br>
-No. It makes no network requests and needs no sign-in or API key. It keeps a small history (limit readings, daily cost, folder names of recent sessions) in the plugin's own store on your computer, for forecasts and the week pane. Nothing leaves your computer.
+The plugin itself doesn't: it makes no network requests and needs no sign-in or API key. It keeps a small history (limit readings, daily cost, folder names of recent sessions) in the plugin's own store where Claude Code runs, for forecasts and the week pane. That is your computer, or the cloud container in a cloud session. Claude Code's own traffic to Anthropic is unchanged.
+
+**How exact is the Session figure?**<br>
+It's an estimate, marked `≈`. Claude Code reports the 5-hour figure for the whole account, so usage-bars measures how it moved during each of this session's replies and splits that by cost with other sessions on the same computer. A reply that overlapped one still running in another session can't be split fairly, so it isn't counted and the caption says some replies were left out. Use on claude.ai or another computer moves the same account figure, so treat it as a guide.
 
 **Are the costs what I'm billed?**<br>
 No. They're estimates at API rates, useful for comparing sessions and replies. On a Pro or Max plan you aren't billed per token.

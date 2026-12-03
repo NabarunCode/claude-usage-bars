@@ -36,6 +36,12 @@ export type Strings = {
   workLeft: (span: string) => string
   firstOut: (name: string) => string
   plenty: string
+  /** A limit is in use but too few readings have come to forecast it; `name` as in a sentence. */
+  early: (name: string) => string
+  /** A limit's forecast beside a summary that comes first: "5-hour limit: about 1h 40m at this pace". */
+  limitAtPace: (title: string, span: string) => string
+  /** Added to the session's caption once a reply overlapping another session's was left out. */
+  sharePartial: string
   reached: (name: string, span: string, at: string) => string
   repliesLeft: (n: number) => string
   compactNow: string
@@ -120,6 +126,9 @@ const en: Strings = {
   workLeft: s => `About ${s} of work left`,
   firstOut: n => `at this pace ${n} runs out first`,
   plenty: 'Plenty of room: at this pace no limit runs out before it resets',
+  early: n => `Not enough readings yet to forecast ${n}`,
+  limitAtPace: (n, s) => `${n}: about ${s} at this pace`,
+  sharePartial: 'some not counted',
   reached: (n, s, at) => `${n} reached · back in ${s} (${at})`,
   repliesLeft: n => (n <= 1 ? 'About 1 reply until this conversation is summarized' : `About ${n} replies until this conversation is summarized`),
   compactNow: 'Compact now',
@@ -200,6 +209,9 @@ const es: Partial<Strings> = {
   workLeft: s => `Te quedan unas ${s} de trabajo`,
   firstOut: n => `a este ritmo se agota antes ${n}`,
   plenty: 'Margen de sobra: a este ritmo ningún límite se agota antes de renovarse',
+  early: n => `Aún faltan lecturas para prever ${n}`,
+  limitAtPace: (n, s) => `${n}: unas ${s} a este ritmo`,
+  sharePartial: 'algunas sin contar',
   reached: (n, s, at) => `${n} alcanzado · vuelve en ${s} (${at})`,
   repliesLeft: n => (n <= 1 ? 'Queda 1 respuesta antes de resumir esta conversación' : `Quedan unas ${n} respuestas antes de resumir esta conversación`),
   compactNow: 'Compactar ahora',
@@ -279,6 +291,9 @@ const fr: Partial<Strings> = {
   workLeft: s => `Environ ${s} de travail restant`,
   firstOut: n => `à ce rythme, ${n} s’épuise en premier`,
   plenty: 'De la marge : à ce rythme, aucune limite ne s’épuise avant sa remise à zéro',
+  early: n => `Pas encore assez de relevés pour prévoir ${n}`,
+  limitAtPace: (n, s) => `${n} : environ ${s} à ce rythme`,
+  sharePartial: 'certaines non comptées',
   reached: (n, s, at) => `${n} atteinte · retour dans ${s} (${at})`,
   repliesLeft: n => (n <= 1 ? 'Environ 1 réponse avant le résumé de cette conversation' : `Environ ${n} réponses avant le résumé de cette conversation`),
   compactNow: 'Compacter',
@@ -358,6 +373,9 @@ const de: Partial<Strings> = {
   workLeft: s => `Noch etwa ${s} Arbeit`,
   firstOut: n => `bei diesem Tempo ist zuerst ${n} aufgebraucht`,
   plenty: 'Genug Luft: bei diesem Tempo ist kein Limit vor dem Zurücksetzen aufgebraucht',
+  early: n => `Noch zu wenige Messwerte für eine Prognose für ${n}`,
+  limitAtPace: (n, s) => `${n}: etwa ${s} bei diesem Tempo`,
+  sharePartial: 'einige nicht gezählt',
   reached: (n, s, at) => `${n} erreicht · wieder da in ${s} (${at})`,
   repliesLeft: n => (n <= 1 ? 'Noch etwa 1 Antwort bis zur Zusammenfassung' : `Noch etwa ${n} Antworten bis zur Zusammenfassung`),
   compactNow: 'Jetzt kompaktieren',
@@ -437,6 +455,9 @@ const pt: Partial<Strings> = {
   workLeft: s => `Cerca de ${s} de trabalho restante`,
   firstOut: n => `neste ritmo ${n} acaba primeiro`,
   plenty: 'Folga de sobra: neste ritmo nenhum limite acaba antes de renovar',
+  early: n => `Ainda faltam leituras para prever ${n}`,
+  limitAtPace: (n, s) => `${n}: cerca de ${s} neste ritmo`,
+  sharePartial: 'algumas não contadas',
   reached: (n, s, at) => `${n} atingido · volta em ${s} (${at})`,
   repliesLeft: n => (n <= 1 ? 'Cerca de 1 resposta até esta conversa ser resumida' : `Cerca de ${n} respostas até esta conversa ser resumida`),
   compactNow: 'Compactar agora',
@@ -516,6 +537,9 @@ const ja: Partial<Strings> = {
   workLeft: s => `あと約 ${s} 作業できます`,
   firstOut: n => `このペースだと${n}が先に尽きます`,
   plenty: '余裕あり: このペースならリセット前にどの制限も尽きません',
+  early: n => `${n}を予測するにはまだデータが足りません`,
+  limitAtPace: (n, s) => `${n}: このペースで約 ${s}`,
+  sharePartial: '一部未計上',
   reached: (n, s, at) => `${n}に到達 · ${s}後に回復 (${at})`,
   repliesLeft: n => `この会話が要約されるまで約 ${n} 回の応答`,
   compactNow: '今すぐ圧縮',
@@ -595,6 +619,9 @@ const zh: Partial<Strings> = {
   workLeft: s => `大约还能工作 ${s}`,
   firstOut: n => `按此速度${n}会先用完`,
   plenty: '余量充足：按此速度，任何限额都不会在重置前用完',
+  early: n => `读数还不够，暂时无法预测${n}`,
+  limitAtPace: (n, s) => `${n}：按此速度约 ${s}`,
+  sharePartial: '部分未计入',
   reached: (n, s, at) => `${n}已用完 · ${s}后恢复（${at}）`,
   repliesLeft: n => `大约还有 ${n} 条回复后此对话会被摘要`,
   compactNow: '立即压缩',

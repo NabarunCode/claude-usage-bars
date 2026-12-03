@@ -9,7 +9,7 @@ import type { AlertState, LastReply, LimitReading, ReplyMark, ResetAlarm, Snapsh
 import { dayKey, fmtClock, fmtCountdown, fmtDayTime, fmtSpan, fmtTokens } from './lib/format'
 import { localeTag, pickLanguage, stringsFor } from './lib/i18n'
 import type { Strings } from './lib/i18n'
-import { addSample, contextInfo, forecastWith, othersSpend, recentRate, replyShare, rolledOver, sameWindow } from './lib/pace'
+import { addSample, contextInfo, forecastWith, othersSpend, overlapsRunning, recentRate, replyShare, rolledOver, sameWindow } from './lib/pace'
 import type { ContextInfo, Sample } from './lib/pace'
 import { mutate, read as readStore, trimDays } from './lib/store'
 
@@ -27,6 +27,7 @@ const growth = atom({ plugin: 'usage-bars', key: 'growth' } as const, [], { shap
 const alarm = atom({ plugin: 'usage-bars', key: 'alarm' } as const, null, { shape: SHAPE })
 const tick = atom({ plugin: 'usage-bars', key: 'tick' } as const, 0)
 const expandWhileWorking = atom({ plugin: 'usage-bars', key: 'expandWhileWorking' } as const, false)
+const sharePartial = atom({ plugin: 'usage-bars', key: 'sharePartial' } as const, false)
 
 /** The person's settings, from the manifest's userConfig. */
 export type Settings = {
@@ -403,6 +404,9 @@ export async function onStart($: EngineInterface) {
   R.locale = localeTag(lang, env)
   await $.command.register({ name: 'usage-bars', description: R.t.commandDescription }).catch(() => undefined)
   if (R.settings.density !== 'status') $.ui.status(undefined)
+  // A reply this session left running before a restart or --resume is over.
+  const me = await sessionId($)
+  await mutate($, 'spend', [], log => (log.some(x => x.open && x.sid === me) ? log.filter(x => !(x.open && x.sid === me)) : undefined))
   R.ticker?.cancel()
   R.ticker = $.clock.every(30_000, () => void bump($))
   const a = await read($, alarm)
@@ -411,6 +415,15 @@ export async function onStart($: EngineInterface) {
     else await update($, alarm, () => null)
   }
   await refresh($)
+}
+
+/**
+ * This session's id. If the engine can't say, an id of this process's own, so
+ * two such sessions are never mistaken for one in the shared spend log.
+ */
+const fallbackSid = `anon-${Math.random().toString(36).slice(2)}`
+async function sessionId($: EngineInterface) {
+  return $.session.id().catch(() => fallbackSid)
 }
 
 async function bump($: EngineInterface) {
@@ -430,6 +443,14 @@ export async function onSubmit($: EngineInterface) {
       fiveResets: five?.resetsAt ? Date.parse(five.resetsAt) : undefined,
       tokens: u.context.tokens,
     }
+    // Say this reply is running, so another session finishing meanwhile
+    // doesn't claim its points.
+    // If this write fails, other sessions may claim this reply's points: the
+    // share stays an estimate. A marker left by a closed or crashed session
+    // stops counting after OPEN_TRUST_MS.
+    const sid = await sessionId($)
+    const at = R.replyStart.at
+    await mutate($, 'spend', [], log => [...log.filter(x => !(x.open && x.sid === sid)), { sid, start: at, end: at, usd: 0, open: true }].slice(-500))
   }
   R.working = true
   R.cacheTimer?.cancel()
@@ -447,17 +468,24 @@ export async function onTurnComplete($: EngineInterface) {
   const u = await $.session.usage()
   const five = u.rateLimits.find(r => r.kind === 'five_hour')
   const usd = u.cost && start.usd !== undefined ? Math.max(0, u.cost.usd - start.usd) : undefined
-  const sid = await $.session.id().catch(() => 'unknown')
+  const sid = await sessionId($)
 
   // Share the account's 5-hour figure with replies other sessions ran meanwhile.
   let others = 0
-  if (usd !== undefined) {
-    await mutate($, 'spend', [], log => {
-      others = othersSpend(log, sid, start.at, now)
-      return [...log.filter(x => x.end > now - 6 * 3600_000), { sid, start: start.at, end: now, usd }].slice(-500)
-    })
-  }
-  const pts = five
+  let running = false
+  let seen = false
+  const wrote = await mutate($, 'spend', [], log => {
+    seen = true
+    others = othersSpend(log, sid, start.at, now)
+    running = overlapsRunning(log, sid, now)
+    const kept = log.filter(x => x.end > now - 6 * 3600_000 && !(x.open && x.sid === sid))
+    return usd === undefined ? kept : [...kept, { sid, start: start.at, end: now, usd }].slice(-500)
+  })
+  // A reply that overlapped one still running can't be told apart from it:
+  // it claims nothing, and the session's share says some replies are left out.
+  // Unread log: other sessions can't be ruled out, so no claim either.
+  if (wrote === undefined || !seen) running = true
+  const pts = five && !running
     ? replyShare({
         start: start.five,
         end: five.percentUsed,
@@ -468,6 +496,7 @@ export async function onTurnComplete($: EngineInterface) {
       })
     : undefined
   if (pts !== undefined) await update($, sessionPts, p => (p ?? 0) + pts)
+  else if (five && start.five !== undefined) await update($, sharePartial, () => true)
 
   const r: LastReply = { seconds: Math.round((now - start.at) / 1000), usd, fivePts: pts }
   await update($, lastReply, () => r)
