@@ -232,6 +232,18 @@ const es: Partial<Strings> = {
   paneOpened: 'Se abrió Esta semana.',
   paneNow: (p, r) => `${p} usado · ${r}`,
   paneLocal: 'Se guarda solo en este equipo. Los costes son estimaciones a precios de API, no facturas.',
+  high: (title, p) => `${title}: ${p} usado`,
+  resetDone: at => `se renovó a las ${at} · se actualiza tras tu próximo mensaje`,
+  took: s => `tardó ${s}`,
+  filled: cmd => `${cmd} está en el cuadro de texto. Pulsa Intro para ejecutarlo.`,
+  compacting: 'Compactando la conversación…',
+  compacted: (b, a) => `Compactada: de ${b} a ${a} tokens.`,
+  compactedPlain: 'Conversación compactada.',
+  compactSkipped: why => `No se compactó: ${why}`,
+  toastNotifyOff: 'Aviso de renovación cancelado.',
+  toastLimitNoReset: (n, p) => `Has usado el ${p}% ${n.replace(/^el /, 'del ')}.`,
+  toastReachedNoReset: n => `Has agotado ${n}.`,
+  paneByDayEmpty: 'Se llena a medida que avanza el límite semanal, en uno o dos días.',
 }
 
 const fr: Partial<Strings> = {
@@ -299,6 +311,18 @@ const fr: Partial<Strings> = {
   paneOpened: 'Cette semaine est ouvert.',
   paneNow: (p, r) => `${p} utilisé · ${r}`,
   paneLocal: 'Conservé sur cet ordinateur seulement. Les coûts sont des estimations au tarif API, pas des factures.',
+  high: (title, p) => `${title} : ${p} utilisé`,
+  resetDone: at => `remise à zéro à ${at} · se met à jour après votre prochain message`,
+  took: s => `durée ${s}`,
+  filled: cmd => `${cmd} est dans la zone de saisie. Appuyez sur Entrée pour l'exécuter.`,
+  compacting: 'Compactage de la conversation…',
+  compacted: (b, a) => `Compactée : de ${b} à ${a} tokens.`,
+  compactedPlain: 'Conversation compactée.',
+  compactSkipped: why => `Non compactée : ${why}`,
+  toastNotifyOff: 'Notification de remise à zéro annulée.',
+  toastLimitNoReset: (n, p) => `Vous avez utilisé ${p} % de ${n}.`,
+  toastReachedNoReset: n => `Vous avez épuisé ${n}.`,
+  paneByDayEmpty: 'Se remplit au fil de la limite hebdo, d\'ici un jour ou deux.',
 }
 
 const de: Partial<Strings> = {
@@ -366,6 +390,18 @@ const de: Partial<Strings> = {
   paneOpened: 'Diese Woche geöffnet.',
   paneNow: (p, r) => `${p} genutzt · ${r}`,
   paneLocal: 'Nur auf diesem Computer gespeichert. Kosten sind Schätzungen zu API-Preisen, keine Rechnungen.',
+  high: (title, p) => `${title}: ${p} genutzt`,
+  resetDone: at => `um ${at} zurückgesetzt · aktualisiert nach deiner nächsten Nachricht`,
+  took: s => `dauerte ${s}`,
+  filled: cmd => `${cmd} steht im Eingabefeld. Drücke Enter, um es auszuführen.`,
+  compacting: 'Unterhaltung wird komprimiert…',
+  compacted: (b, a) => `Komprimiert: ${b} → ${a} Tokens.`,
+  compactedPlain: 'Unterhaltung komprimiert.',
+  compactSkipped: why => `Nicht komprimiert: ${why}`,
+  toastNotifyOff: 'Benachrichtigung zum Zurücksetzen abgebrochen.',
+  toastLimitNoReset: (n, p) => `${n[0]!.toUpperCase()}${n.slice(1)} ist zu ${p} % genutzt.`,
+  toastReachedNoReset: n => `${n[0]!.toUpperCase()}${n.slice(1)} ist aufgebraucht.`,
+  paneByDayEmpty: 'Füllt sich, während das Wochenlimit genutzt wird, in den nächsten ein, zwei Tagen.',
 }
 
 const pt: Partial<Strings> = {
@@ -433,6 +469,18 @@ const pt: Partial<Strings> = {
   paneOpened: 'Esta semana aberto.',
   paneNow: (p, r) => `${p} usado · ${r}`,
   paneLocal: 'Guardado só neste computador. Custos são estimativas a preços de API, não cobranças.',
+  high: (title, p) => `${title}: ${p} usado`,
+  resetDone: at => `renovou às ${at} · atualiza após sua próxima mensagem`,
+  took: s => `levou ${s}`,
+  filled: cmd => `${cmd} está na caixa de texto. Pressione Enter para executar.`,
+  compacting: 'Compactando a conversa…',
+  compacted: (b, a) => `Compactada: de ${b} para ${a} tokens.`,
+  compactedPlain: 'Conversa compactada.',
+  compactSkipped: why => `Não compactada: ${why}`,
+  toastNotifyOff: 'Aviso de renovação cancelado.',
+  toastLimitNoReset: (n, p) => `Você usou ${p}% d${n.slice(1)}.`,
+  toastReachedNoReset: n => `Você esgotou ${n}.`,
+  paneByDayEmpty: 'Preenche conforme o limite semanal avança, em um ou dois dias.',
 }
 
 const ja: Partial<Strings> = {
@@ -500,6 +548,18 @@ const ja: Partial<Strings> = {
   paneOpened: '今週を開きました。',
   paneNow: (p, r) => `${p} 使用 · ${r}`,
   paneLocal: 'このコンピューターにのみ保存。費用は API 料金での見積もりで、請求額ではありません。',
+  high: (title, p) => `${title}: ${p} 使用`,
+  resetDone: at => `${at} にリセット済み · 次のメッセージ後に更新`,
+  took: s => `所要 ${s}`,
+  filled: cmd => `${cmd} を入力欄に入れました。Enter で実行します。`,
+  compacting: '会話を圧縮しています…',
+  compacted: (b, a) => `圧縮しました: ${b} → ${a} トークン。`,
+  compactedPlain: '会話を圧縮しました。',
+  compactSkipped: why => `圧縮できませんでした: ${why}`,
+  toastNotifyOff: 'リセット通知を取り消しました。',
+  toastLimitNoReset: (n, p) => `${n}の ${p}% を使いました。`,
+  toastReachedNoReset: n => `${n}を使い切りました。`,
+  paneByDayEmpty: '週間制限を使うにつれて、1〜2日で埋まっていきます。',
 }
 
 const zh: Partial<Strings> = {
@@ -567,6 +627,18 @@ const zh: Partial<Strings> = {
   paneOpened: '已打开本周。',
   paneNow: (p, r) => `已用 ${p} · ${r}`,
   paneLocal: '仅保存在这台电脑上。费用为按 API 价格的估算，并非账单。',
+  high: (title, p) => `${title}：已用 ${p}`,
+  resetDone: at => `已于 ${at} 重置 · 下一条消息后更新`,
+  took: s => `用时 ${s}`,
+  filled: cmd => `${cmd} 已填入输入框，按 Enter 运行。`,
+  compacting: '正在压缩对话…',
+  compacted: (b, a) => `已压缩：${b} → ${a} 个 token。`,
+  compactedPlain: '对话已压缩。',
+  compactSkipped: why => `未压缩：${why}`,
+  toastNotifyOff: '已取消重置提醒。',
+  toastLimitNoReset: (n, p) => `你已用掉${n}的 ${p}%。`,
+  toastReachedNoReset: n => `你已用完${n}。`,
+  paneByDayEmpty: '随着每周限额的使用，一两天内会填满。',
 }
 
 export const LANGUAGES: Record<string, Partial<Strings>> = { en, es, fr, de, pt, ja, zh }

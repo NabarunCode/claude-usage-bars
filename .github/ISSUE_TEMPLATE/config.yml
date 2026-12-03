@@ -1,1 +1,8 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/NabarunCode/claude-usage-bars/security/advisories/new
+    about: Please don't post security problems in a public issue.
+  - name: Card not showing? Read the FAQ first
+    url: https://github.com/NabarunCode/claude-usage-bars#faq
+    about: Most "no card" reports are fixed by reopening Claude Code or running /reload-plugins.

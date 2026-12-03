@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.2.0 (2026-12-03)
+## [0.2.1] (2026-12-03)
+
+- Every message is now translated in all seven languages. Before, a dozen (the busy-limit headline, the reset caption, "took", the Compact now and reset toasts, the empty week chart) fell back to English. A test now checks that no language misses a message.
+- The Limit alert setting says it also covers the spend limit.
+
+## [0.2.0] (2026-12-03)
+
+Reviewed before release by a board and tested in a real Claude Code terminal.
 
 **New**
 
@@ -21,22 +28,14 @@
 - A new 5-hour window is detected even when the reset time shifts by a few minutes.
 - A prompt sent while Claude is still replying no longer splits the reply's figures in two.
 - Reset times follow your locale and clock setting; costs from a model with no known price are marked `?`.
-
-**Checked before release**
-
-A review board (QA, UI/UX, visual, usability, accessibility) and a run in a real Claude Code terminal found and fixed these before the release:
-
-- Terminal bars were blank; drawing no longer writes state; a narrow band (pane open) stacks to two columns.
-- A new session's first reply no longer claims the whole account's 5-hour figure, and a helper agent finishing no longer cuts a reply's measurement short.
-- After a reset the card no longer says the limit is reached; it says the figure updates after your next message.
-- "Plenty of room" is never shown beside a limit at the alert level or ahead of pace (a spend limit at 97%, say).
+- After a reset the card says the figure updates after your next message, instead of saying the limit is reached.
+- "Plenty of room" is never shown beside a limit at the alert level or ahead of pace.
 - Limit alerts are said once across all sessions, merged into one short toast that stays 8 seconds or more.
-- Bars take the forecast's colour, the context caption carries a shape when it turns amber or red, and ticks keep a halo so they show on any fill.
 - Timers and the reset alarm come back after the plugin reloads.
 
 **Look**
 
-- Bars ease to their new value, use colors that read on a light or dark card whatever the system setting, and states carry a shape (▲ ■) as well as a colour.
+- Bars ease to their new value, use colors that read on a light or dark card whatever the system setting, and states carry a shape (▲ ■) as well as a color.
 - The card stacks into two columns in a narrow window or beside an open pane.
 - In the terminal, the bars show the pace tick and the summary point too.
 - A reset time shortens (`↻ 2h 27m`, `↻ Sat`) rather than being cut off in a narrow column.
@@ -50,16 +49,16 @@ A review board (QA, UI/UX, visual, usability, accessibility) and a run in a real
 - New **Limit alerts** setting turns all limit toasts off while the card keeps showing everything.
 
 
-## 0.1.1 (2026-12-02)
+## [0.1.1] (2026-12-02)
 
-- The folded one-line view now uses the same colours as the bars: red at 90% and over, and no amber below 70%.
+- The folded one-line view now uses the same colors as the bars: red at 90% and over, and no amber below 70%.
 - Weekly forecasts round correctly ("2d" for 47 hours, not "1d 24h"; "2d" for 60 hours, not "3d").
 - Without 5-hour data, the Session column no longer draws an empty bar.
 - Context warnings say "conversation" instead of "chat".
 - The plugin now lives in `plugins/usage-bars/`, so an install copies about 0.2 MB instead of the whole repository.
 - Installers: clearer errors when the Claude Code download fails, and the Windows installer no longer leaves variables in your PowerShell session.
 
-## 0.1.0 (2026-12-02)
+## [0.1.0] (2026-12-02)
 
 First release.
 
@@ -69,3 +68,8 @@ First release.
 - Folds to one line while Claude is replying.
 - Toasts when context passes 80% and 90%.
 - One-step installers for Windows, macOS and Linux.
+
+[0.2.1]: https://github.com/NabarunCode/claude-usage-bars/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/NabarunCode/claude-usage-bars/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/NabarunCode/claude-usage-bars/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/NabarunCode/claude-usage-bars/releases/tag/v0.1.0

@@ -7,11 +7,14 @@
 
 <p align="center">
   <a href="https://code.claude.com/docs/en/plugins"><img alt="Claude Code plugin" src="docs/badges/claude-code.svg"></a>
-  <a href="https://github.com/NabarunCode/claude-usage-bars/releases"><img alt="Version 0.2.0" src="docs/badges/version.svg"></a>
+  <a href="https://github.com/NabarunCode/claude-usage-bars/releases/latest"><img alt="Version 0.2.1" src="docs/badges/version.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="docs/badges/license.svg"></a>
+  <a href="https://github.com/NabarunCode/claude-usage-bars/actions/workflows/check.yml"><img alt="Checks" src="https://github.com/NabarunCode/claude-usage-bars/actions/workflows/check.yml/badge.svg"></a>
 </p>
 
-<p align="center"><b>Your context window, 5-hour limit, weekly limit and session cost, live, right above the prompt box.</b></p>
+<p align="center"><b>How much work you have left before a Claude Code limit stops you, with your context, 5-hour and weekly limits live above the prompt box.</b></p>
+
+<p align="center"><a href="#quick-start"><b>Install in one line</b></a> · <a href="#whats-new-in-02">What's new</a> · <a href="#what-it-shows">What it shows</a> · <a href="#settings">Settings</a> · <a href="#faq">FAQ</a></p>
 
 <p align="center">
   <picture>
@@ -23,6 +26,8 @@
 > [!IMPORTANT]
 > **For Claude Code only:** the terminal, the desktop app's **Code** tab, and claude.ai/code.
 > **Not for the regular Claude chat** at claude.ai or in the Claude apps.
+
+<p align="center">No network calls, no sign-in, no telemetry. Everything it keeps stays on your computer.</p>
 
 ## Why you'll want it
 
@@ -36,7 +41,10 @@ The top of the card names whatever stops your work first, at your recent pace: *
 
 Forecasts use your **recent** rate (the last 45 minutes for the 5-hour limit, the last day for the weekly one), not the average since the window opened, so a burst of heavy work shows up right away. The readings are shared by every Claude Code session on your computer, so two sessions at once don't fool it.
 
-<img src="docs/images/card-ahead-of-pace.png" alt="The card. Headline: About 42m of work left, at this pace the 5-hour limit runs out first. Context 79% with a red tick where summary starts and '~9k until summary' in red with a square. 5-hour limit 81%, amber, 'full in ~42m'. Weekly 72%, amber, 'full in ~1d 13h'. Session 34%, its share of the 5-hour limit. Buttons: Compact now, Notify me at reset, Use a lighter model" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-dark.png">
+  <img src="docs/images/card-ahead-of-pace.png" alt="The card. Headline: About 42m of work left, at this pace the 5-hour limit runs out first. Context 79% with a red tick where summary starts and '~9k until summary' in red with a square. 5-hour limit 81%, amber, 'full in ~42m'. Weekly 72%, amber, 'full in ~1d 13h'. Session 34%, its share of the 5-hour limit. Buttons: Compact now, Notify me at reset, Use a lighter model. Footer: last reply used 4% of the 5-hour limit, about $0.94, took 2m 11s, a sparkline of recent replies, prompt cache warm for 1m, and This week" width="100%">
+</picture>
 
 ### Buttons that show up only when they help
 
@@ -46,9 +54,12 @@ Forecasts use your **recent** rate (the last 45 minutes for the 5-hour limit, th
 
 ### The real summary point, not a guess
 
-The context bar has a red tick where **auto-summary actually starts** for your model and settings, and the caption counts the tokens left before it. Warnings come at 85% and 95% of that point, short enough to read at a glance, and each limit alert is said once across all your sessions (or 80% and 90% of the window when auto-summary is off). When the last few replies grew the context fast, the headline says how many replies you have left.
+The context bar has a red tick where **auto-summary actually starts** for your model and settings, and the caption counts the tokens left before it. You get a short warning at 85% and 95% of that point (at 80% and 90% of the window when auto-summary is off). When the last few replies grew the context fast, the headline says how many replies you have left.
 
-<img src="docs/images/toast.png" alt="A toast above the card: The 5-hour limit is 81% used. Resets 11:38 AM." width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/toast-dark.png">
+  <img src="docs/images/toast.png" alt="A toast above the folded card: The 5-hour limit is 81% used. Resets 11:38 AM. At this pace the weekly limit runs out in ~1d 13h, before it resets." width="100%">
+</picture>
 
 ### Your own share, even with several sessions open
 
@@ -58,19 +69,36 @@ The 5-hour limit is shared by every session on your account. The **Session** col
 
 Click **This week ▸** (or run `/usage-bars`) for a pane with the share of the weekly limit used each day, the hours you usually work, the 7-day cost at API rates, and your costliest sessions. It's built from figures kept **on your computer only**.
 
-<img src="docs/images/week-pane.png" alt="The This week pane: weekly limit 63% used, about $40 of usage at API rates in the last 7 days, a bar per day showing the share of the weekly limit used, an hour-of-day heat strip, and the five costliest sessions" width="60%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/week-pane-dark.png">
+  <img src="docs/images/week-pane.png" alt="The This week pane: weekly limit 63% used, about $40 of usage at API rates in the last 7 days, a bar per day showing the share of the weekly limit used, an hour-of-day heat strip, and the five costliest sessions" width="75%">
+</picture>
 
 ### Out of the way while Claude works
 
 While Claude is replying, the card folds to one line, and keeps the forecast on it when a limit is running out. Click **Show details** to open the full card for that reply; the next reply starts folded again. Prefer it smaller all the time? Pick the `line` density, or `status` to move everything into the status line.
 
-<img src="docs/images/card-working.png" alt="The folded one-line card: Context 42%, 5h 38%, Weekly 31%, Session 9%, and a Show details button" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-working-dark.png">
+  <img src="docs/images/card-working.png" alt="The folded one-line card: Context 42%, 5h 38%, Weekly 31%, Session 9%, and a Show details button" width="100%">
+</picture>
 
 ### Light, dark, narrow, and the terminal
 
 The bars use colors that read on a light and a dark card alike, the card stacks into two columns in a narrow window or beside an open pane, and in a terminal draws its bars with box characters, pace tick and summary tick included. States also carry a shape (▲ ■), so they don't depend on telling red from green. When a column is narrow, a reset time shortens to `↻ 2h 27m` or `↻ Sat` instead of being cut off.
 
-Every button has a key. Press `ctrl+x` then `tab` to move to the card, then `w` for This week, `c` Compact now, `n` Notify me at reset, `x` cancel it, `m` lighter model, `d` show or fold details. The week pane takes the keyboard when you open it with `/usage-bars`, and `Esc` closes it.
+Every button has a key. Press `ctrl+x` then `tab` to move to the card, then:
+
+- `w` This week · `d` show or fold details
+- `c` Compact now · `m` use a lighter model
+- `n` Notify me at reset · `x` cancel it
+
+The week pane takes the keyboard when you open it with `/usage-bars`, and `Esc` closes it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-narrow-dark.png">
+  <img src="docs/images/card-narrow.png" alt="The card in a narrow window, stacked into two columns: Plenty of room, at this pace no limit runs out before it resets. Context 42%, 5-hour limit 38%, Weekly limit 31%, Session 9%" width="60%">
+</picture>
 
 <img src="docs/images/terminal.png" alt="The card in a dark terminal, bars drawn as lines of heavy box characters with the pace and summary ticks" width="100%">
 
@@ -78,7 +106,7 @@ Every button has a key. Press `ctrl+x` then `tab` to move to the card, then `w` 
 
 ## Quick start
 
-**You need:** Claude Code on Windows, macOS or Linux, and git. The installer adds Claude Code itself if it's missing.
+**You need:** Claude Code on Windows, macOS or Linux, and git. The installer adds Claude Code itself if it's missing. The 5-hour and weekly bars need a Claude Pro or Max plan; with an API key you get context, session and cost.
 
 **Windows:** open **PowerShell** (press the Windows key, type `PowerShell`, press Enter), paste this line and press Enter:
 
@@ -92,7 +120,9 @@ irm https://raw.githubusercontent.com/NabarunCode/claude-usage-bars/main/install
 curl -fsSL https://raw.githubusercontent.com/NabarunCode/claude-usage-bars/main/install.sh | bash
 ```
 
-When it prints `OK: usage-bars … is installed`, **close and reopen Claude Code** (or start a new session). The card appears above the prompt box.
+The script checks for Claude Code (installing it if missing) and git, then runs the two commands below. Read it first if you like: [install.ps1](install.ps1), [install.sh](install.sh).
+
+When it prints `OK: usage-bars … is installed`, **close and reopen Claude Code** (or start a new session). The card appears above the prompt box. The 5-hour and weekly bars join after your first reply, the forecast sharpens over your first few replies, and This week fills in over a day or two.
 
 Prefer to do it by hand? Two commands:
 
@@ -113,7 +143,6 @@ claude plugin install usage-bars@claude-usage-bars --scope user
 - **The marks on a bar:** `┃` shows how much of the window has passed (a bar ahead of it is using the limit faster than time goes by), and `┊` on the context bar marks where auto-summary starts. The week pane says the same at the bottom.
 - **Footer:** what the last reply used, a sparkline of recent replies, and the prompt-cache countdown.
 
-Costs are local estimates at API rates, not billing figures.
 
 ## Settings
 
@@ -123,8 +152,8 @@ Open `/plugin`, choose **usage-bars**, and change any of these. They apply at on
 |---|---|---|
 | Card size | `card` | `card`: the full card. `line`: one line. `status`: no card, a short entry in the status line. |
 | Language | `auto` | English, Español, Français, Deutsch, Português, 日本語, 中文. `auto` follows your system. |
-| Clock | `auto` | `12h` or `24h` reset times. |
-| Limit alert at (%) | `80` | Toast when the 5-hour or weekly limit reaches this %, then at 95% and 100%. `0` keeps only the 95% and 100% alerts. |
+| Clock | `auto` | `auto` follows your system. `12h` or `24h` sets how reset times are written. |
+| Limit alert at (%) | `80` | A toast when the 5-hour, weekly or spend limit reaches this %, then at 95% and 100%, said once across all your sessions. `0` keeps only the 95% and 100% alerts. 1 to 100. |
 | Limit alerts | on | Off: no toasts about plan limits at all. The card and the headline still show everything. |
 | Show cost estimates | on | API-rate estimates on the card and in the week pane. |
 | Prompt-cache warning | on | Heads-up 30 seconds before a large prompt cache goes cold while you're idle. |
@@ -207,6 +236,14 @@ To install straight from the unzipped folder instead, run `claude plugin marketp
 
 </details>
 
+## What's new in 0.2
+
+- **A headline** that says how much work is left before the first limit runs out at your recent pace.
+- **Buttons** that show up only when they help: Compact now, Notify me at reset, Use a lighter model.
+- **This week** pane, a prompt-cache countdown, limit alerts, a spend-limit bar, keys for every button, and settings in 7 languages.
+
+On 0.1? Run the Quick start installer again, or update by hand below. Every change is in the [changelog](CHANGELOG.md).
+
 ## Updating
 
 Run the Quick start installer again, then close and reopen Claude Code. Or by hand:
@@ -216,7 +253,7 @@ claude plugin marketplace update claude-usage-bars
 claude plugin update usage-bars@claude-usage-bars
 ```
 
-Updates arrive when a new version is [released](https://github.com/NabarunCode/claude-usage-bars/releases).
+Updates arrive as soon as a new version reaches the main branch. Each one is listed under [Releases](https://github.com/NabarunCode/claude-usage-bars/releases) and in the [changelog](CHANGELOG.md).
 
 ## Turn off or uninstall
 
