@@ -201,3 +201,11 @@ test("a finished reply counts toward this session's share and the last-reply lin
   expect(await texts(ui, /^6%$/)).toBe('6%')
   await ui.unmount()
 })
+
+test('the terminal draws its bars as text', async ($, on) => {
+  engine(on, { tokens: 60_000, five: 30, week: 20 })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...CARD, surface: 'terminal' })
+  expect(JSON.stringify(await ui.drawn())).toContain('━')
+  await ui.unmount()
+})

@@ -457,10 +457,11 @@ export async function onTurnComplete($: EngineInterface) {
   }
 }
 
-/** The latest reading, taking one first when a new chat has none yet. */
+/**
+ * The latest reading. A drawing never takes one itself (drawing may not write
+ * state): until the session's first reading lands, the band is left as it is,
+ * and the card appears when that reading does.
+ */
 export async function loadSnap($: EngineInterface): Promise<Snapshot | null> {
-  const s = await read($, snap)
-  if (s !== null) return s
-  await refresh($)
   return read($, snap)
 }

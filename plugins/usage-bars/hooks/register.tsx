@@ -36,7 +36,6 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey || settings().density === 'status') return next(e)
-    // A new chat can draw before any hook has taken a reading: take one now.
     const s = await loadSnap($)
     if (s === null) return next(e)
     return drawCard($, e, s, ctx())

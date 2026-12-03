@@ -15,7 +15,7 @@ const lerpKeys = (keys, t) => {
   }
   return keys[keys.length - 1][1]
 }
-const CTX = [[0, 18], [2.6, 18], [6, 47], [8.6, 47], [13, 84]]
+const CTX = [[0, 18], [2.6, 18], [6, 47], [8.6, 47], [13, 80]]
 const FIVE = [[0, 22], [2.6, 22], [6, 38], [8.6, 38], [13, 74]]
 const WEEK = [[0, 30], [2.6, 30], [6, 31.5], [8.6, 31.5], [13, 34]]
 const COST = [[0, 0.84], [2.6, 0.84], [6, 2.31], [8.6, 2.31], [13, 5.4]]
@@ -36,8 +36,6 @@ window.setup = async theme => {
     <div class="dock"><div class="card" id="card"></div><div class="prompt"><span id="prompt"></span><span class="send"></span></div></div></div>
     </div></div>`
   s = window.makeSession(document.getElementById('card'))
-  // The session began 52 minutes earlier, at 8% of the 5-hour limit.
-  s.seed('baseline', { resetsAt: FIVE_RESET, startPercent: 8, lastPercent: 22, carried: 0 })
 }
 
 window.setFrame = async t => {
@@ -89,7 +87,7 @@ window.setFrame = async t => {
   document.getElementById('prompt').innerHTML = p ? `<span class="typed">${esc(p)}</span>${caret}` : `Reply to Claude…`
 
   // Toasts the plugin raised, shown for 4 video seconds
-  const live = s.toasts.filter(x => now - x.at < 4 * SIM)
+  const live = s.toasts.filter(x => now - x.at < 4 * SIM).slice(-1)
   document.getElementById('toast').innerHTML = live.map(x => `<div class="toast"><i>⚠</i><span>${esc(x.text)}</span></div>`).join('')
 }
 window.END = END

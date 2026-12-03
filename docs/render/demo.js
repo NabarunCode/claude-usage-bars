@@ -6,7 +6,7 @@ const FPS = 15
 ;(async () => {
   const theme = process.argv[2] ?? 'light'
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-'))
-  const b = await chromium.launch()
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {})
   const p = await b.newPage({ deviceScaleFactor: 2, viewport: { width: 1100, height: 900 }, timezoneId: 'America/New_York' })
   await p.goto('file://' + path.resolve(__dirname, 'demo.html'))
   await p.evaluate(t => window.setup(t), theme)

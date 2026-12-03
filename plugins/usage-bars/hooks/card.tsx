@@ -57,7 +57,8 @@ const ringText = (frac: number) => (frac > 0.8 ? '●' : frac > 0.55 ? '◕' : f
 export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>, s: Snapshot, c: Ctx) {
   const els = $.ui.resolve(e)
   const { Box, Text, Button } = els
-  const Svg = 'Svg' in els ? els.Svg : undefined
+  // The terminal draws no vector art (its resolve may still hand back an Svg that draws nothing).
+  const Svg = e.surface !== 'terminal' && 'Svg' in els ? els.Svg : undefined
   await read($, tick) // countdowns redraw as it moves
   const now = await $.clock.now()
   const { t, settings } = c
@@ -116,8 +117,10 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
   // The bar sits on a row of its own, so nothing can crowd it. `null` draws an
   // empty spacer the same height, so every column lines up.
   const nCols = 2 + (five ? 1 : 0) + (week ? 1 : 0) + (spend ? 1 : 0)
-  const perRow = columns < 64 ? 2 : nCols
-  const colWidth = Math.floor((columns - 4 - (perRow - 1) * 3) / perRow)
+  // Side by side only when each column gets room for its title and figure;
+  // a narrow band (a pane open beside it, a small window) takes two a row.
+  const perRow = columns >= nCols * 24 ? nCols : 2
+  const colWidth = Math.floor((columns - 4 - (perRow - 1) * 3) / perRow) - 1
   const bar = (
     key: string,
     percent: number | null,
@@ -180,16 +183,17 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
           {sub}
         </Text>
       ) : (
-        // The verdict in its own colour and shape; a plain one stays dim like the rest.
+        // A warning leads, in its own colour and shape, so a narrow column cuts
+        // the reset time rather than it; a plain verdict trails, dim like the rest.
         <Text size="caption" wrap="truncate-end">
-          <Text dimColor>{`${sub} · `}</Text>
           {note.tone ? (
             <Text color={note.tone} weight="medium">
               {`${glyphOf(note.tone)}${note.text}`}
             </Text>
           ) : (
-            <Text dimColor>{note.text}</Text>
+            <Text dimColor>{`${sub} · `}</Text>
           )}
+          {note.tone ? <Text dimColor>{` · ${sub}`}</Text> : <Text dimColor>{note.text}</Text>}
         </Text>
       )}
     </Box>
@@ -197,7 +201,7 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
 
   const ctxSub =
     info.toCompact !== undefined
-      ? t.untilSummary(fmtTokens(info.toCompact))
+      ? t.untilSummary(info.toCompact < 1000 ? '<1k' : fmtTokens(info.toCompact))
       : s.compactAt === undefined && s.contextTokens !== undefined && info.percent > 50
         ? t.noAutoCompact
         : t.tokensOf(fmtTokens(info.tokens), fmtTokens(info.window))
@@ -319,8 +323,9 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
   if (al && al.at > now) {
     chips.push(<Button key="alarm" label={`${t.notifySet(c.clockAt(al.at))} · ${t.cancel}`} onPress={() => cancelAlarm($)} />)
   } else {
+    // A limit used up, about to run out at this pace, or nearly full.
     const target =
-      runway.type === 'reached'
+      runway.type === 'reached' || (runway.type === 'limit' && runway.ms < 2 * 3600_000)
         ? views.find(v => v.kind === runway.kind)
         : [five, week].filter((l): l is LimitView => !!l && l.percentUsed >= 90).sort((a, b) => b.percentUsed - a.percentUsed)[0]
     if (target?.resetsAt !== undefined && target.resetsAt > now) {
@@ -396,14 +401,16 @@ const drawRunway = (Text: any, c: Ctx, r: Runway, now: number) => {
 export async function drawPane($: EngineInterface, e: RenderInput<'Pane'>, c: Ctx) {
   const els = $.ui.resolve(e)
   const { Box, Text } = els
-  const Svg = 'Svg' in els ? els.Svg : undefined
+  // The terminal draws no vector art (its resolve may still hand back an Svg that draws nothing).
+  const Svg = e.surface !== 'terminal' && 'Svg' in els ? els.Svg : undefined
   const { t } = c
   const now = await $.clock.now()
   const s = await read($, snap)
   const samples = await readStore($, 'samples', [])
   const days = await readStore($, 'days', {})
   const sessions = await readStore($, 'sessions', [])
-  const width = Math.max(200, Math.min(560, (e.props.bodyColumns ?? 60) * 8))
+  // A column is about 7 px on the desktop; stay a little inside the pane.
+  const width = Math.max(200, Math.min(520, (e.props.bodyColumns ?? 60) * 7 - 16))
 
   const byDay = weeklyByDay(samples, dayKey)
   const keys = Array.from({ length: 7 }, (_, i) => dayKey(now - (6 - i) * 24 * 3600_000))
@@ -450,7 +457,13 @@ export async function drawPane($: EngineInterface, e: RenderInput<'Pane'>, c: Ct
     }
     const dayRows = keys.map(k => ({ label: fmtWeekday(k, c.locale), value: byDay[k] ?? 0, isToday: k === today }))
     parts.push(heading('dayh', t.paneByDay))
-    if (Svg) {
+    if (dayRows.every(d => d.value === 0)) {
+      parts.push(
+        <Text key="days" dimColor>
+          {t.paneByDayEmpty}
+        </Text>,
+      )
+    } else if (Svg) {
       const w = weekSvg(dayRows, width)
       parts.push(<Svg key="days" source={w.source} alt={dayRows.map(d => `${d.label} ${Math.round(d.value)}`).join(', ')} width={w.width} height={w.height} />)
     } else {

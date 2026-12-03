@@ -3,7 +3,7 @@
   "private": true,
   "description": "Renders the README screenshots from plugins/usage-bars/hooks/register.tsx with sample figures.",
   "scripts": {
-    "build": "esbuild entry.jsx --bundle --format=iife --outfile=bundle.js --alias:claude-code=./shim.js --alias:react=./node_modules/react --jsx=automatic --loader:.tsx=tsx --define:process.env.NODE_ENV='\"production\"'",
+    "build": "esbuild entry.jsx --bundle --format=iife --outfile=bundle.js --alias:claude-code=./shim.js --alias:react=./node_modules/react --jsx=automatic --tsconfig-raw={} --loader:.tsx=tsx --define:process.env.NODE_ENV='\"production\"'",
     "postinstall": "playwright install chromium",
     "shoot": "npm run build && node shoot.js && node demo.js && node banner.js && python3 badges.py"
   },

@@ -63,6 +63,7 @@ export type Strings = {
   paneHours: string
   paneSessions: string
   paneEmpty: string
+  paneByDayEmpty: string
   paneReplies: (n: number) => string
   panePoints: string
   paneOpened: string
@@ -131,6 +132,7 @@ const en: Strings = {
   paneHours: 'When you work (usage by hour)',
   paneSessions: 'Costliest sessions',
   paneEmpty: 'No history yet. It fills in as you work, from this computer only.',
+  paneByDayEmpty: 'Fills in as the weekly limit moves, over the next day or two.',
   paneReplies: n => (n === 1 ? '1 reply' : `${n} replies`),
   panePoints: 'pts',
   paneOpened: 'Opened This week.',
