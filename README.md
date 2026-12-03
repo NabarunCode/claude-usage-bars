@@ -40,7 +40,7 @@ Forecasts use your **recent** rate (the last 45 minutes for the 5-hour limit, th
 
 ### Buttons that show up only when they help
 
-- **Compact now** when the context is close to the point Claude Code summarizes it. It runs `/compact` (or, where a plugin may not run it, puts it in the prompt box for you to send).
+- **Compact now** when the context is close to the point Claude Code summarizes it. It compacts the conversation right away and tells you how many tokens it freed (if compacting is refused, it puts `/compact` in the prompt box instead).
 - **Notify me at reset** when a limit is used up or about to be. You get a notification (and an optional soft chime) the moment it resets, even if you've walked away.
 - **Use a lighter model** when the weekly limit is running hot on a large model. It puts `/model sonnet` in the prompt box; press Enter to switch.
 

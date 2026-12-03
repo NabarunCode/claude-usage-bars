@@ -153,10 +153,14 @@ export async function fillPrompt($: EngineInterface, text: string) {
   if (ok) toast($, R.t.filled(text))
 }
 
-/** Runs /compact straight away; where a plugin may not, fills it in instead. */
+/** Compacts the conversation straight away; where that is refused, fills in /compact instead. */
 export async function compactNow($: EngineInterface) {
-  const ran = await $.command.run({ command: 'compact' }).then(() => true, () => false)
-  if (!ran) await fillPrompt($, '/compact')
+  toast($, R.t.compacting)
+  const r = await $.session.compact().catch(() => undefined)
+  if (r === undefined) return fillPrompt($, '/compact')
+  if (r.skip !== undefined) return toast($, R.t.compactSkipped(r.skip))
+  toast($, r.tokensBefore !== undefined && r.tokensAfter !== undefined ? R.t.compacted(fmtTokens(r.tokensBefore), fmtTokens(r.tokensAfter)) : R.t.compactedPlain)
+  await refresh($)
 }
 
 export async function toggleExpanded($: EngineInterface, to: boolean) {

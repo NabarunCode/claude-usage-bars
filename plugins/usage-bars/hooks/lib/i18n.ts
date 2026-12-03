@@ -60,6 +60,10 @@ export type Strings = {
   resetDone: (at: string) => string
   took: (s: string) => string
   filled: (cmd: string) => string
+  compacting: string
+  compacted: (before: string, after: string) => string
+  compactedPlain: string
+  compactSkipped: (why: string) => string
   notifyTitle: string
   notifyBody: (name: string) => string
   commandDescription: string
@@ -138,6 +142,10 @@ const en: Strings = {
   resetDone: at => `reset at ${at} · updates after your next message`,
   took: s => `took ${s}`,
   filled: cmd => `${cmd} is in the prompt box. Press Enter to run it.`,
+  compacting: 'Compacting the conversation…',
+  compacted: (b, a) => `Compacted: ${b} → ${a} tokens.`,
+  compactedPlain: 'Conversation compacted.',
+  compactSkipped: why => `Not compacted: ${why}`,
   notifyTitle: 'Claude usage',
   notifyBody: n => `${cap(n)} has reset. You can pick up where you left off.`,
   commandDescription: 'Show your Claude usage for the last 7 days',

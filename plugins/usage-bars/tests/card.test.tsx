@@ -104,15 +104,37 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await ui.unmount()
   })
 
-  test(`a nearly full context offers to compact (${surface})`, async ($, on) => {
+  test(`Compact now compacts at once (${surface})`, async ($, on) => {
+    const filled: string[] = []
+    const toasts: string[] = []
+    engine(on, { tokens: 140_000, five: 10, week: 10 }, { filled, toasts })
+    let compacted = 0
+    on('session.compact', () => {
+      compacted++
+      return { messages: [{ role: 'user' as const, text: 'Summary of the conversation so far.', toolUses: [] }], tokensBefore: 140_000, tokensAfter: 21_000 }
+    })
+    await $.session.start({ cwd: '/', surface, isInteractive: true })
+    const ui = await $.ui.mount({ ...CARD, surface })
+    await ui.press({ key: 'compact' })
+    expect(compacted).toBe(1)
+    expect(filled).toEqual([])
+    expect(toasts.at(-1)).toBe('Compacted: 140k → 21k tokens.')
+    await ui.unmount()
+  })
+
+  test(`Compact now falls back to the prompt box when compacting is refused (${surface})`, async ($, on) => {
     const filled: string[] = []
     engine(on, { tokens: 140_000, five: 10, week: 10 }, { filled })
+    on('session.compact', () => {
+      throw new Error('refused')
+    })
     await $.session.start({ cwd: '/', surface, isInteractive: true })
     const ui = await $.ui.mount({ ...CARD, surface })
     await ui.press({ key: 'compact' })
     expect(filled).toEqual(['/compact'])
     await ui.unmount()
   })
+
 }
 
 test('while Claude replies, the card folds to one line and can open again', async ($, on) => {

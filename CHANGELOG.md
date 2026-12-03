@@ -5,7 +5,7 @@
 **New**
 
 - A headline that says how much work is left before the first limit runs out at your recent pace, or that there's plenty of room.
-- Buttons that appear only when they help: **Compact now**, **Notify me at reset** (a notification, and an optional chime, when the limit resets), and **Use a lighter model** when the weekly limit runs hot on a large model.
+- Buttons that appear only when they help: **Compact now** (compacts at once and shows the tokens freed), **Notify me at reset** (a notification, and an optional chime, when the limit resets), and **Use a lighter model** when the weekly limit runs hot on a large model.
 - **This week** pane (button on the card, or `/usage-bars`): weekly-limit points per day, the hours you work, 7-day cost at API rates and your costliest sessions, kept on your computer only.
 - Prompt-cache countdown in the footer, and a heads-up 30 seconds before a large cache goes cold while you're idle.
 - A sparkline of recent replies, and a "fresh start" toast when a busy limit resets.
