@@ -7,14 +7,17 @@
 
 <p align="center">
   <a href="https://code.claude.com/docs/en/plugins"><img alt="Claude Code plugin" src="docs/badges/claude-code.svg"></a>
-  <a href="https://github.com/NabarunCode/claude-usage-bars/releases"><img alt="Version 0.1.1" src="docs/badges/version.svg"></a>
+  <a href="https://github.com/NabarunCode/claude-usage-bars/releases"><img alt="Version 0.2.0" src="docs/badges/version.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="docs/badges/license.svg"></a>
 </p>
 
 <p align="center"><b>Your context window, 5-hour limit, weekly limit and session cost, live, right above the prompt box.</b></p>
 
 <p align="center">
-  <img src="docs/images/demo.gif" alt="Animated demo: the usage card folds to one line while Claude works, the bars fill up, the 5-hour limit turns amber with a 'full in ~49m' forecast, and a toast warns that the context is 80% full" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
+    <img src="docs/images/demo.gif" alt="Animated demo: the usage card folds to one line while Claude works, the bars fill up, the headline counts down the work left before the 5-hour limit runs out, Compact now and Notify me at reset buttons appear, and a toast warns that the context is nearly at its summary point" width="100%">
+  </picture>
 </p>
 
 > [!IMPORTANT]
@@ -27,29 +30,47 @@ Claude Pro and Max plans have a rolling **5-hour limit** and a **weekly limit**,
 
 usage-bars keeps all of them in view and tells you **whether you're using them up faster than the clock**, so you can pace a big refactor, wrap up before the context gets summarized, or start a new session at the right moment.
 
-### Pace forecasts
+### One line that answers "how long can I keep going?"
 
-Each limit bar has a tick for how far through its window the clock is. When you're more than 10 points ahead of it, the caption turns amber and says when you'll run out at your current rate.
+The top of the card names whatever stops your work first, at your recent pace: **"About 42m of work left · at this pace the 5-hour limit runs out first · resets 11:38 AM"**. When nothing is close, it says so and gets out of the way.
 
-<img src="docs/images/card-ahead-of-pace.png" alt="The card with the 5-hour limit at 81% and the caption 'full in ~31m'" width="100%">
+Forecasts use your **recent** rate (the last 45 minutes for the 5-hour limit, the last day for the weekly one), not the average since the window opened, so a burst of heavy work shows up right away. The readings are shared by every Claude Code session on your computer, so two sessions at once don't fool it.
+
+<img src="docs/images/card-ahead-of-pace.png" alt="The card. Headline: About 42m of work left, at this pace the 5-hour limit runs out first. Context 79% with a red tick where summary starts and '~9k until summary' in red with a square. 5-hour limit 81%, amber, 'full in ~42m'. Weekly 72%, amber, 'full in ~1d 13h'. Session 34%, its share of the 5-hour limit. Buttons: Compact now, Notify me at reset, Use a lighter model" width="100%">
+
+### Buttons that show up only when they help
+
+- **Compact now** when the context is close to the point Claude Code summarizes it. It compacts the conversation right away and tells you how many tokens it freed (if compacting is refused, it puts `/compact` in the prompt box instead).
+- **Notify me at reset** when a limit is used up or about to be. You get a notification (and an optional soft chime) the moment it resets, even if you've walked away.
+- **Use a lighter model** when the weekly limit is running hot on a large model. It puts `/model sonnet` in the prompt box; press Enter to switch.
+
+### The real summary point, not a guess
+
+The context bar has a red tick where **auto-summary actually starts** for your model and settings, and the caption counts the tokens left before it. Warnings come at 85% and 95% of that point, short enough to read at a glance, and each limit alert is said once across all your sessions (or 80% and 90% of the window when auto-summary is off). When the last few replies grew the context fast, the headline says how many replies you have left.
+
+<img src="docs/images/toast.png" alt="A toast above the card: The 5-hour limit is 81% used. Resets 11:38 AM." width="100%">
+
+### Your own share, even with several sessions open
+
+The 5-hour limit is shared by every session on your account. The **Session** column counts only this session's replies, and splits a reply's points by cost with any other session that ran at the same moment. The footer shows what the **last reply** used, a sparkline of recent replies, and the **prompt cache** countdown: re-reading a large cold cache costs a lot, so you get a heads-up 30 seconds before it goes cold while you're idle.
+
+### Your week at a glance
+
+Click **This week ▸** (or run `/usage-bars`) for a pane with weekly-limit points used per day, the hours you usually work, the 7-day cost at API rates, and your costliest sessions. It's built from figures kept **on your computer only**.
+
+<img src="docs/images/week-pane.png" alt="The This week pane: weekly limit 63% used, about $40 of usage at API rates in the last 7 days, a bar per day of weekly-limit points, an hour-of-day heat strip, and the five costliest sessions" width="60%">
 
 ### Out of the way while Claude works
 
-While Claude is replying, the card folds to one line with the four percentages. Click **Show details** to open the full card.
+While Claude is replying, the card folds to one line, and keeps the forecast on it when a limit is running out. Click **Show details** to open the full card. Prefer it smaller all the time? Pick the `line` density, or `status` to move everything into the status line.
 
-<img src="docs/images/card-working.png" alt="The folded one-line card: Context 42%, 5h 58%, Weekly 31%, Session 18%, and a Show details button" width="100%">
+<img src="docs/images/card-working.png" alt="The folded one-line card: Context 42%, 5h 38%, Weekly 31%, Session 9%, and a Show details button" width="100%">
 
-### Context warnings
+### Light, dark, narrow, and the terminal
 
-A warning pops up when the context passes **80%** and again at **90%**, before older parts of the conversation get summarized. Bars go **green, then amber at 70%, then red at 90%**.
+The card follows your theme, stacks into two columns in a narrow window or beside an open pane, and in a terminal draws its bars with box characters, pace tick and summary tick included. States also carry a shape (▲ ■), so they don't depend on telling red from green.
 
-<img src="docs/images/toast.png" alt="A warning above the card: Context is 86% full. Older parts of this conversation get summarized soon" width="100%">
-
-### Works in the terminal too
-
-In a terminal session the same card is drawn with box-drawing characters, pace tick included.
-
-<img src="docs/images/terminal.png" alt="The card in a dark terminal, with bars drawn as lines of heavy box characters" width="100%">
+<img src="docs/images/terminal.png" alt="The card in a dark terminal, bars drawn as lines of heavy box characters with the pace and summary ticks" width="100%">
 
 <sub>All images use sample figures.</sub>
 
@@ -82,13 +103,28 @@ claude plugin install usage-bars@claude-usage-bars --scope user
 
 ## What it shows
 
-- **Context:** how full the context window is, in tokens.
-- **5-hour limit:** how much of the rolling 5-hour limit is used, the time left until it resets, and whether you're under, on or ahead of pace.
-- **Weekly limit:** how much of the weekly limit is used, when it resets (the day and time, or the hours left in the last day), and your pace.
-- **Session:** how long this session has run, its own share of the 5-hour limit, and an estimated cost at API rates.
-- **Last reply** (the line under the bars): what the last finished reply used: share of the 5-hour limit, estimated cost and time taken.
+- **Headline:** the work left before the first limit runs out at your recent pace, or that there's plenty of room.
+- **Context:** how full the context window is, with a tick where auto-summary starts and the tokens left before it.
+- **5-hour limit** and **Weekly limit:** how much is used, when it resets, a tick for how far through the window the clock is, and a verdict: under pace, on pace, ahead of pace, or **full in ~X** when it runs out before it resets.
+- **Spend limit:** shown when your account has one.
+- **Session:** how long this session has run, its own share of the 5-hour limit, and an estimated cost at API rates (marked `?` when a model's price is unknown).
+- **Footer:** what the last reply used, a sparkline of recent replies, and the prompt-cache countdown.
 
 Costs are local estimates at API rates, not billing figures.
+
+## Settings
+
+Open `/plugin`, choose **usage-bars**, and change any of these. They apply at once.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Card size | `card` | `card`: the full card. `line`: one line. `status`: no card, a short entry in the status line. |
+| Language | `auto` | English, Español, Français, Deutsch, Português, 日本語, 中文. `auto` follows your system. |
+| Clock | `auto` | `12h` or `24h` reset times. |
+| Limit alert at (%) | `80` | Toast when the 5-hour or weekly limit reaches this %, then at 95% and 100%. `0` turns the first one off. |
+| Show cost estimates | on | API-rate estimates on the card and in the week pane. |
+| Prompt-cache warning | on | Heads-up 30 seconds before a large prompt cache goes cold while you're idle. |
+| Chime at reset | off | A soft chime when a limit you asked about resets. |
 
 ## More ways to install
 
@@ -195,13 +231,13 @@ claude plugin marketplace remove claude-usage-bars
 Close and reopen Claude Code, or run `/reload-plugins` in an open session. Then run `claude plugin list` and check that `usage-bars@claude-usage-bars` shows `Scope: user` and `Status: enabled`. If it does and there's still no card, update Claude Code with `claude update`.
 
 **Why no 5-hour or weekly bar?**<br>
-Those bars appear only when Claude Code reports plan limits, which come with Claude Pro and Max plans. In a new session they appear after the first reply. Without a plan (for example, with an API key) the card shows context and session only.
+Those bars appear only when Claude Code reports plan limits, which come with Claude Pro and Max plans. In a new session they appear after the first reply. Without a plan (for example, with an API key) the card shows context, session and cost only.
 
 **Does it use up my tokens or limits?**<br>
 No. It never sends anything to Claude. It reads figures Claude Code already has.
 
 **Does it send my data anywhere?**<br>
-No. It makes no network requests and keeps its own state inside the session.
+No. It makes no network requests and needs no sign-in or API key. It keeps a small history (limit readings, daily cost, folder names of recent sessions) in the plugin's own store on your computer, for forecasts and the week pane. Nothing leaves your computer.
 
 **Are the costs what I'm billed?**<br>
 No. They're estimates at API rates, useful for comparing sessions and replies. On a Pro or Max plan you aren't billed per token.

@@ -18,7 +18,9 @@ jobs:
         with:
           node-version: 22
       - name: Validate the plugin and marketplace
-        run: npx -y @anthropic-ai/claude-code@2.1.334 plugin validate . && npx -y @anthropic-ai/claude-code@2.1.334 plugin validate plugins/usage-bars
+        run: npx -y @anthropic-ai/claude-code@2.1.335 plugin validate . && npx -y @anthropic-ai/claude-code@2.1.335 plugin validate plugins/usage-bars
+      - name: Run the plugin's tests
+        run: npx -y @anthropic-ai/claude-code@2.1.335 plugin test plugins/usage-bars
 
   scripts:
     name: Install scripts

@@ -31,7 +31,7 @@ const css = `
   .card{position:relative;border-radius:16px;box-shadow:0 24px 60px rgba(13,17,23,.16),0 2px 6px rgba(13,17,23,.06)}
 `
 ;(async () => {
-  const b = await chromium.launch()
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {})
   const shot = async (w, h, html, out) => {
     const p = await b.newPage({ deviceScaleFactor: 2, viewport: { width: w, height: h } })
     await p.setContent(`<style>${css}</style>${html}`)

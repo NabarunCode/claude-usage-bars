@@ -18,7 +18,7 @@
 .btn{font-size:12px;opacity:.62;white-space:nowrap;cursor:pointer}
 .term{width:920px;background:#0c0c0c;border-radius:12px;overflow:hidden;font-family:'DejaVu Sans Mono',monospace;font-size:14px;color:#cccccc;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .term .bar{background:#2b2b2b;border:0;color:#ddd;font-family:Inter}
-.term .card{border:1px solid #3a3a3a;border-radius:6px;margin:10px 16px;font-size:14px}
+.term .card{border:0;margin:10px 4px;font-size:14px}
 .term .card span{font-size:14px !important}
 .term .tp{padding:4px 16px 16px;color:#888}
 .term .tp b{color:#ddd;font-weight:400}
@@ -28,3 +28,8 @@
 .frame .dock.shot{margin:0;width:800px;background:var(--win);box-shadow:0 10px 30px rgba(13,17,23,.14),0 1px 3px rgba(13,17,23,.08)}
 .frame .toast-demo{width:500px}
 .frame .term{width:1120px;box-shadow:0 10px 30px rgba(13,17,23,.22),0 1px 3px rgba(13,17,23,.1)}
+.chip{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;cursor:pointer;background:var(--win)}
+.chip.primary{background:#d97757;border-color:#d97757;color:#fff}
+.pane.shot{width:560px;background:var(--win);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(13,17,23,.14),0 1px 3px rgba(13,17,23,.08)}
+.pane-title{padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.pane .card{border:0}

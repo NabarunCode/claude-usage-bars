@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.2.0 (2026-12-03)
+
+**New**
+
+- A headline that says how much work is left before the first limit runs out at your recent pace, or that there's plenty of room.
+- Buttons that appear only when they help: **Compact now** (compacts at once and shows the tokens freed), **Notify me at reset** (a notification, and an optional chime, when the limit resets), and **Use a lighter model** when the weekly limit runs hot on a large model.
+- **This week** pane (button on the card, or `/usage-bars`): weekly-limit points per day, the hours you work, 7-day cost at API rates and your costliest sessions, kept on your computer only.
+- Prompt-cache countdown in the footer, and a heads-up 30 seconds before a large cache goes cold while you're idle.
+- A sparkline of recent replies, and a "fresh start" toast when a busy limit resets.
+- Spend-limit bar for accounts that have one.
+- Toasts when the 5-hour or weekly limit reaches 80% (adjustable), 95% and 100%, and once a window when the forecast says it runs out before it resets.
+- Settings: card size (card, one line, or the status line), language (English, Spanish, French, German, Portuguese, Japanese, Chinese), 12/24-hour clock, alert level, cost on or off, cache warning, chime.
+
+**More accurate**
+
+- The context bar marks where auto-summary really starts for your model and settings, and counts the tokens left before it. Warnings come at 85% and 95% of that point.
+- Forecasts use your recent rate (last 45 minutes for the 5-hour limit, last day for the weekly one) instead of the average since the window opened, and readings are shared by every session on the computer.
+- The Session column counts this session's own replies only, and shares a reply's points with other sessions that ran at the same time.
+- A new 5-hour window is detected even when the reset time shifts by a few minutes.
+- A prompt sent while Claude is still replying no longer splits the reply's figures in two.
+- Reset times follow your locale and clock setting; costs from a model with no known price are marked `?`.
+
+**Checked before release**
+
+A review board (QA, UI/UX, visual, usability, accessibility) and a run in a real Claude Code terminal found and fixed these before the release:
+
+- Terminal bars were blank; drawing no longer writes state; a narrow band (pane open) stacks to two columns.
+- A new session's first reply no longer claims the whole account's 5-hour figure, and a helper agent finishing no longer cuts a reply's measurement short.
+- After a reset the card no longer says the limit is reached; it says the figure updates after your next message.
+- "Plenty of room" is never shown beside a limit at the alert level or ahead of pace (a spend limit at 97%, say).
+- Limit alerts are said once across all sessions, merged into one short toast that stays 8 seconds or more.
+- Bars take the forecast's colour, the context caption carries a shape when it turns amber or red, and ticks keep a halo so they show on any fill.
+- Timers and the reset alarm come back after the plugin reloads.
+
+**Look**
+
+- Bars ease to their new value, follow the light or dark theme, and states carry a shape (▲ ■) as well as a colour.
+- The card stacks into two columns in a narrow window or beside an open pane.
+- In the terminal, the bars show the pace tick and the summary point too.
+
+
 ## 0.1.1 (2026-12-02)
 
 - The folded one-line view now uses the same colours as the bars: red at 90% and over, and no amber below 70%.
