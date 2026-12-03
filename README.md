@@ -99,7 +99,7 @@ The week pane takes the keyboard when you open it with `/usage-bars`, and `Esc` 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-narrow-dark.png">
-  <img src="docs/images/card-narrow.png" alt="The card in a narrow window, stacked into two columns: Plenty of room: no tracked limit runs out at this pace. Context 42%, 5-hour limit 38%, Weekly limit 31%, Session ≈9%" width="60%">
+  <img src="docs/images/card-narrow.png" alt="The card in a narrow window, stacked into two columns: Plenty of room: at this pace no limit runs out before it resets. Context 42%, 5-hour limit 38%, Weekly limit 31%, Session ≈9%" width="60%">
 </picture>
 
 <img src="docs/images/terminal.png" alt="The card in a dark terminal, bars drawn as lines of heavy box characters with the pace and summary ticks" width="100%">
@@ -158,6 +158,7 @@ What has been checked by hand, and what Claude Code's docs say about the rest. E
 | Desktop app, **Code** tab (local) | Shows. Not checked by hand yet |
 | VS Code extension | Shows from extension 2.1.299. Not checked by hand yet |
 | Cloud session (claude.ai/code, mobile app) | [Not in every session](https://code.claude.com/docs/en/plugins/mods/overview#where-mods-run). Not checked by hand yet |
+| Remote Control from claude.ai or the mobile app | Shows in the terminal on your computer, not in the app |
 | Desktop over WSL or SSH, `claude -p`, Agent SDK | Doesn't show |
 
 Tried it somewhere not checked yet? [Tell us how it went](https://github.com/NabarunCode/claude-usage-bars/issues).

@@ -154,7 +154,7 @@ export type Runway =
   | { type: 'high'; kind: string; percent: number }
   | { type: 'plenty' }
   /** A limit is in use but too few readings have come to forecast it: no promise either way. */
-  | { type: 'early' }
+  | { type: 'early'; kind: string }
   | { type: 'none' }
 
 /** Replies to auto-summary at or under which it shares the headline with a limit forecast. */
@@ -191,8 +191,8 @@ export const runwayOf = (limits: readonly LimitView[], ctx: ContextInfo, avgGrow
     .sort((a, b) => b.percentUsed - a.percentUsed)[0]
   if (high) return { type: 'high', kind: high.kind, percent: high.percentUsed }
   // "Plenty" is a forecast: say it only when every timed limit in use has one.
-  const unforecast = limits.some(l => WINDOW_MS[l.kind] !== undefined && l.percentUsed > 0 && l.forecast.basis === undefined)
-  if (unforecast) return { type: 'early' }
+  const unforecast = limits.find(l => WINDOW_MS[l.kind] !== undefined && l.percentUsed > 0 && l.forecast.basis === undefined)
+  if (unforecast) return { type: 'early', kind: unforecast.kind }
   return limits.length > 0 ? { type: 'plenty' } : { type: 'none' }
 }
 

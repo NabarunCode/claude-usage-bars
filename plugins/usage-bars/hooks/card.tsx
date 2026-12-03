@@ -103,19 +103,20 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
       if (l && !isStale(l)) segs.push(seg(key, label, l.percentUsed, limTone(l)))
     }
     // The forecast matters most while Claude works: keep it on the one line.
-    if (runway.type === 'limit') {
+    if (runway.type === 'limit' && runway.replies !== undefined) {
+      // The summary comes first; the limit follows in the same words as the full card.
+      segs.unshift(
+        <Text key="runway" size="caption">
+          <Text weight="semibold" color="warning">{`▲ ${t.repliesLeft(runway.replies)}`}</Text>
+          <Text dimColor>{` · ${t.limitAtPace(c.titleOf(runway.kind), fmtSpan(runway.ms))}`}</Text>
+        </Text>,
+      )
+    } else if (runway.type === 'limit') {
       segs.unshift(
         <Text key="runway" size="caption" weight="semibold" color="warning">
           {`▲ ${t.workLeft(fmtSpan(runway.ms))}`}
         </Text>,
       )
-      if (runway.replies !== undefined) {
-        segs.unshift(
-          <Text key="runway-ctx" size="caption" weight="semibold" color="warning">
-            {`▲ ${t.repliesLeft(runway.replies)}`}
-          </Text>,
-        )
-      }
     } else if (runway.type === 'reached') {
       segs.unshift(
         <Text key="runway" size="caption" weight="semibold" color="error">
@@ -287,7 +288,7 @@ export async function drawCard($: EngineInterface, e: RenderInput<'AbovePrompt'>
       `${t.session} · ${fmtDuration(now - s.startedAt)}`,
       used === undefined ? '' : `≈${pctSmall(used)}`,
       used === undefined ? bar('session', null, t.session) : bar('session', used, t.session),
-      used === undefined ? (costText ?? (settings.showCost ? t.noCost : ' ')) : `${partial ? t.sharePartial : t.of5h}${costText ? ` · ${costText}` : ''}`,
+      used === undefined ? (costText ?? (settings.showCost ? t.noCost : ' ')) : `${t.of5h}${partial ? ` · ${t.sharePartial}` : ''}${costText ? ` · ${costText}` : ''}`,
     ),
   )
   const rows: RenderChildren[][] = []
@@ -434,7 +435,7 @@ const drawRunway = (Text: any, c: Ctx, r: Runway, now: number) => {
   if (r.type === 'early') {
     return (
       <Text key="runway" dimColor size="footnote" wrap="truncate-end">
-        {t.early}
+        {t.early(c.nameOf(r.kind))}
       </Text>
     )
   }

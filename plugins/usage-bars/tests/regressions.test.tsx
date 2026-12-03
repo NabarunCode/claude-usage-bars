@@ -11,9 +11,16 @@ const HOUR = 3600_000
 type RL = { kind: string; percentUsed: number; resetsAt?: string }
 type U = { tokens: number; rl: RL[]; costUsd?: number }
 
-function engine(on: On, u: U, toasts: string[] = [], store: Record<string, unknown> = {}) {
+function engine(on: On, u: U, toasts: string[] = [], store: Record<string, unknown> | 'broken' = {}) {
   const clock = mock.clock(on, { now: NOW })
-  mock.store(on, store)
+  if (store === 'broken') {
+    on('store.get', () => {
+      throw new Error('disk unavailable')
+    })
+    on('store.set', () => {
+      throw new Error('disk unavailable')
+    })
+  } else mock.store(on, store)
   mock.env(on, { LANG: 'en_US.UTF-8' })
   on('session.usage', () => ({
     value: {
@@ -224,7 +231,7 @@ test('too few readings to forecast is not "plenty of room"', async ($, on) => {
   const ui = await $.ui.mount(CARD)
   const d = await drawn(ui)
   expect(d).not.toContain('Plenty')
-  expect(d).toContain('Not enough readings yet')
+  expect(d).toContain('Not enough readings yet to forecast the 5-hour limit')
   await ui.unmount()
 })
 
@@ -259,7 +266,23 @@ test('a reply that overlapped another session still running claims nothing, and 
   const ui = await $.ui.mount(CARD)
   const d = await drawn(ui)
   expect(d).not.toContain('10% of 5h')
-  expect(d).toContain('some replies left out')
+  expect(d).toContain('share of 5h · some not counted')
   expect(d).toContain('≈0%')
+  await ui.unmount()
+})
+
+test('when the shared log cannot be read, a reply claims nothing rather than everything', async ($, on) => {
+  const r = new Date(NOW + 2 * HOUR).toISOString()
+  const u: U = { tokens: 20_000, rl: [{ kind: 'five_hour', percentUsed: 20, resetsAt: r }], costUsd: 1 }
+  const clock = engine(on, u, [], 'broken')
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.prompt.submit(submit)
+  await clock.advance(60_000)
+  Object.assign(u, { costUsd: 1.5, rl: [{ kind: 'five_hour', percentUsed: 30, resetsAt: r }] })
+  await $.turn.complete(done('t1'))
+  const ui = await $.ui.mount(CARD)
+  const d = await drawn(ui)
+  expect(d).not.toContain('10% of 5h')
+  expect(d).toContain('some not counted')
   await ui.unmount()
 })
