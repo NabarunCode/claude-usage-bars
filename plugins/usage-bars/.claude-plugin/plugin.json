@@ -1,7 +1,7 @@
 {
   "name": "usage-bars",
-  "version": "0.1.1",
-  "description": "Claude Code plugin: live bars for your context window, 5-hour and weekly limits, and session cost, right above the prompt.",
+  "version": "0.2.0",
+  "description": "Claude Code plugin: live bars for your context window, 5-hour and weekly limits and session cost above the prompt, with a runway forecast, limit alerts, a prompt-cache timer and a weekly history.",
   "author": {
     "name": "NabarunCode",
     "url": "https://github.com/NabarunCode"
@@ -14,7 +14,73 @@
     "rate-limits",
     "context-window",
     "plan-limits",
-    "cost"
+    "cost",
+    "prompt-cache",
+    "forecast"
   ],
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "density": {
+      "type": "string",
+      "title": "Card size",
+      "description": "card: the full card. line: one line. status: no card, a short entry in the status line instead.",
+      "default": "card",
+      "options": [
+        "card",
+        "line",
+        "status"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "title": "Language",
+      "description": "auto follows your system language.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "en",
+        "es",
+        "fr",
+        "de",
+        "pt",
+        "ja",
+        "zh"
+      ]
+    },
+    "clock": {
+      "type": "string",
+      "title": "Clock",
+      "description": "How reset times are written.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "12h",
+        "24h"
+      ]
+    },
+    "alertAt": {
+      "type": "number",
+      "title": "Limit alert at (%)",
+      "description": "Show a toast when the 5-hour or weekly limit reaches this share (and again at 95% and 100%). 0 turns the first alert off.",
+      "default": 80
+    },
+    "showCost": {
+      "type": "boolean",
+      "title": "Show cost estimates",
+      "description": "Show API-rate cost estimates on the card and in the week view.",
+      "default": true
+    },
+    "cacheWarning": {
+      "type": "boolean",
+      "title": "Prompt-cache warning",
+      "description": "Warn 30 seconds before a large prompt cache goes cold while you are idle.",
+      "default": true
+    },
+    "sound": {
+      "type": "boolean",
+      "title": "Chime at reset",
+      "description": "Play a soft chime when a limit you asked to be notified about resets.",
+      "default": false
+    }
+  }
 }
