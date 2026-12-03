@@ -150,17 +150,17 @@ Then **close and reopen Claude Code** (or start a new session). The card appears
 
 What has been checked by hand, and what Claude Code's docs say about the rest. Every change also has to pass the plugin's automated tests and Anthropic's plugin validator, on Linux.
 
-| Where you run Claude Code | Card | Checked by hand |
-|---|---|---|
-| Terminal on Linux | Shows | Yes, a real session for 0.2.0 and 0.2.2 |
-| Terminal on Windows | Shows | Installer only (`install.ps1`); the card not yet |
-| Terminal on macOS | Shows | Not yet |
-| Desktop app, **Code** tab (local) | Shows | Not yet |
-| VS Code extension | Shows from extension 2.1.299 | Not yet |
-| Cloud session (claude.ai/code, mobile app) | [Not in every session](https://code.claude.com/docs/en/plugins/mods/overview#where-mods-run) | Not yet |
-| Desktop over WSL or SSH, `claude -p`, Agent SDK | No card | Not applicable |
+| Where you run Claude Code | The card |
+|---|---|
+| Terminal on Linux | Shows. Checked by hand in a real session for 0.2.0 and 0.2.2 |
+| Terminal on Windows | Shows. The installer was checked by hand; the card not yet |
+| Terminal on macOS | Shows. Not checked by hand yet |
+| Desktop app, **Code** tab (local) | Shows. Not checked by hand yet |
+| VS Code extension | Shows from extension 2.1.299. Not checked by hand yet |
+| Cloud session (claude.ai/code, mobile app) | [Not in every session](https://code.claude.com/docs/en/plugins/mods/overview#where-mods-run). Not checked by hand yet |
+| Desktop over WSL or SSH, `claude -p`, Agent SDK | Doesn't show |
 
-Tried it somewhere marked "Not yet"? [Tell us how it went](https://github.com/NabarunCode/claude-usage-bars/issues).
+Tried it somewhere not checked yet? [Tell us how it went](https://github.com/NabarunCode/claude-usage-bars/issues).
 
 ## Settings
 
