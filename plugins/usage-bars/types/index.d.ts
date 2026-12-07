@@ -45,6 +45,8 @@ declare module 'claude-code' {
       snap: Shaped<Snapshot | null>
       /** Points of the 5-hour limit this session's own replies used. */
       sessionPts: Shaped<number | null>
+      /** True once a reply's share couldn't be told apart from another session's, so it was left out. */
+      sharePartial: boolean
       /** The highest context warning already shown (0 = none), so each fires once. */
       warnedAt: number
       lastReply: Shaped<LastReply | null>

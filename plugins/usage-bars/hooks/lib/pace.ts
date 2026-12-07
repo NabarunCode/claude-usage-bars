@@ -147,12 +147,18 @@ export type LimitView = { kind: string; percentUsed: number; resetsAt?: number; 
 
 export type Runway =
   | { type: 'reached'; kind: string; resetsAt?: number }
-  | { type: 'limit'; kind: string; ms: number; resetsAt?: number }
+  /** `replies` is set when the conversation is also a reply or two from auto-summary: both are shown, that first. */
+  | { type: 'limit'; kind: string; ms: number; resetsAt?: number; replies?: number }
   | { type: 'context'; replies: number }
   /** Nearly used up, though no forecast says when (a spend limit, an idle spell). */
   | { type: 'high'; kind: string; percent: number }
   | { type: 'plenty' }
+  /** A limit is in use but too few readings have come to forecast it: no promise either way. */
+  | { type: 'early'; kind: string }
   | { type: 'none' }
+
+/** Replies to auto-summary at or under which it shares the headline with a limit forecast. */
+export const IMMINENT_REPLIES = 2
 
 /**
  * The one line on top: which limit, if any, stops the work first and when.
@@ -167,19 +173,26 @@ export const runwayOf = (limits: readonly LimitView[], ctx: ContextInfo, avgGrow
     const last = reached.reduce((a, b) => (end(b) > end(a) ? b : a))
     return { type: 'reached', kind: last.kind, resetsAt: last.resetsAt }
   }
+  const replies =
+    ctx.toCompact !== undefined && avgGrowth !== undefined && avgGrowth > 500 ? Math.max(1, Math.floor(ctx.toCompact / avgGrowth)) : undefined
   const out = limits
     .filter(l => l.forecast.runsOut && l.forecast.msToFull !== undefined)
     .sort((a, b) => a.forecast.msToFull! - b.forecast.msToFull!)[0]
-  if (out) return { type: 'limit', kind: out.kind, ms: out.forecast.msToFull!, resetsAt: out.resetsAt }
-  if (ctx.toCompact !== undefined && avgGrowth !== undefined && avgGrowth > 500) {
-    const replies = Math.max(1, Math.floor(ctx.toCompact / avgGrowth))
-    if (replies <= 5) return { type: 'context', replies }
+  if (out) {
+    // A limit an hour or more away must not hide a summary one reply away:
+    // the two can't be put on one clock, so an imminent summary is named too.
+    const r: Runway = { type: 'limit', kind: out.kind, ms: out.forecast.msToFull!, resetsAt: out.resetsAt }
+    return replies !== undefined && replies <= IMMINENT_REPLIES ? { ...r, replies } : r
   }
+  if (replies !== undefined && replies <= 5) return { type: 'context', replies }
   // "Plenty" only when every limit is under the alert level and on or under pace.
   const high = limits
     .filter(l => l.percentUsed >= Math.min(alertAt > 0 ? alertAt : 90, 90) || l.forecast.verdict?.key === 'ahead')
     .sort((a, b) => b.percentUsed - a.percentUsed)[0]
   if (high) return { type: 'high', kind: high.kind, percent: high.percentUsed }
+  // "Plenty" is a forecast: say it only when every timed limit in use has one.
+  const unforecast = limits.find(l => WINDOW_MS[l.kind] !== undefined && l.percentUsed > 0 && l.forecast.basis === undefined)
+  if (unforecast) return { type: 'early', kind: unforecast.kind }
   return limits.length > 0 ? { type: 'plenty' } : { type: 'none' }
 }
 
@@ -187,6 +200,7 @@ export const runwayOf = (limits: readonly LimitView[], ctx: ContextInfo, avgGrow
  * Points of the 5-hour limit one reply used: the change in the account's
  * figure over the reply, shared by cost with any other session that ran at
  * the same time, since that figure counts every session of the account.
+ * An estimate: use elsewhere (claude.ai, another computer) moves the same figure.
  */
 export const replyShare = (args: {
   start?: number
@@ -202,17 +216,33 @@ export const replyShare = (args: {
   // whole account's figure.
   if (end === undefined || start === undefined) return undefined
   const delta = sameWindow(startReset, endReset) ? Math.max(0, end - start) : Math.max(0, end)
-  if (ownUsd === undefined || othersUsd <= 0) return delta
+  if (othersUsd <= 0) return delta
+  // Others ran meanwhile and this reply's cost is unknown: no fair split.
+  if (ownUsd === undefined) return undefined
   const all = ownUsd + othersUsd
   return all > 0 ? (delta * ownUsd) / all : delta
 }
 
-/** A reply of another session, kept so overlapping replies can share the figure. */
-export type Spend = { sid: string; start: number; end: number; usd: number }
+/**
+ * A reply of a session, kept so overlapping replies can share the figure.
+ * `open` marks one still running: its cost isn't known yet.
+ */
+export type Spend = { sid: string; start: number; end: number; usd: number; open?: boolean }
 
-/** What other sessions spent in replies that overlapped [start, end]. */
+/** How long a running reply is believed before it counts as abandoned (a closed window, a crash). */
+export const OPEN_TRUST_MS = 2 * HOUR
+
+/**
+ * Whether another session had a reply still running when this one ended at
+ * `end`. Its cost is unknown, so the account's change can't be split: the
+ * first to finish would claim the other's points too.
+ */
+export const overlapsRunning = (log: readonly Spend[], sid: string, end: number) =>
+  log.some(s => s.open === true && s.sid !== sid && s.start < end && s.start > end - OPEN_TRUST_MS)
+
+/** What other sessions spent in finished replies that overlapped [start, end]. */
 export const othersSpend = (log: readonly Spend[], sid: string, start: number, end: number) =>
-  log.filter(s => s.sid !== sid && s.end > start && s.start < end).reduce((sum, s) => {
+  log.filter(s => !s.open && s.sid !== sid && s.end > start && s.start < end).reduce((sum, s) => {
     const overlap = Math.min(end, s.end) - Math.max(start, s.start)
     const len = Math.max(1, s.end - s.start)
     return sum + s.usd * Math.max(0, Math.min(1, overlap / len))

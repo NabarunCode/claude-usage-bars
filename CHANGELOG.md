@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.2] (2026-12-04)
+
+A reliability release after an outside review. No new bars.
+
+- **The headline no longer hides a summary that's one reply away.** Before, a 5-hour limit forecast 100 minutes off took the headline even when the conversation was about to be summarized. Now, when the summary is a reply or two away it comes first and the limit forecast stays beside it.
+- **No "plenty of room" without a forecast.** Early in a window, before there are enough readings to forecast, the headline says so instead of promising room.
+- **The Session share can't add up to more than the account used.** Two sessions replying at once could claim more points between them than the 5-hour figure moved, because the first to finish took the whole change. A reply that overlaps one still running in another session now claims nothing, and the caption says some replies were left out. The figure is marked `≈`, as an estimate, and the README says how it is worked out.
+- README: the two install commands come first, a new **Where it works** table says what has been checked by hand, the cloud section says the card may not show in every cloud session, and the privacy line says what's actually true: the plugin makes no network calls, and its history stays where Claude Code runs.
+
 ## [0.2.1] (2026-12-03)
 
 - Every message is now translated in all seven languages. Before, a dozen (the busy-limit headline, the reset caption, "took", the Compact now and reset toasts, the empty week chart) fell back to English. A test now checks that no language misses a message.
